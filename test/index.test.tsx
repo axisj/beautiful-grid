@@ -93,6 +93,28 @@ describe('BGrid row selection', () => {
 });
 
 describe('BGrid empty state', () => {
+  it.each([
+    ['modern', true, 'var(--bgrid-scrollbar-modern-gutter-size)'],
+    ['classic', true, 'var(--bgrid-scrollbar-classic-gutter-size)'],
+    ['modern', false, ''],
+    ['native', true, ''],
+  ] as const)('reserves the %s scrollbar gutter only when visible=%s', (variant, visible, right) => {
+    const { container } = render(
+      <BGrid<{ id: number }>
+        width={300}
+        height={120}
+        columns={[{ key: 'id', label: 'ID', width: 350 }]}
+        data={[]}
+        scrollbar={{ variant, vertical: { visible } }}
+        msg={{ emptyList: 'No calls' }}
+      />,
+    );
+
+    const message = screen.getByText('No calls');
+    expect(message.style.right).toBe(right);
+    expect(!!container.querySelector('.bgrid-vertical-scrollbar-area')).toBe(Boolean(right));
+  });
+
   it('renders one body-wide message over frozen and scrollable regions', async () => {
     const emptyMessage = 'No rows available';
     const { container } = render(

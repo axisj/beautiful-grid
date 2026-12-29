@@ -3174,7 +3174,7 @@ function Table<T>(props: Props<T>) {
           data-last={!page ? 'true' : undefined}
         >
           {data.length === 0 && msg?.emptyList ? (
-            <div className='bgrid-empty-state' role='status'>
+            <div className='bgrid-empty-state' role='status' style={{ right: customVerticalScrollbarGutter }}>
               {msg.emptyList}
             </div>
           ) : null}

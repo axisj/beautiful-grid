@@ -1009,7 +1009,8 @@ Set `hideable: false` on columns that must remain available. The final visible c
 Add the `tree` prop to `<BGrid>` for flat parent/child data. `rowKey` identifies each row and `tree.parentRowKey` names the field containing its parent's key. `tree.treeColumnId` selects the column that renders indentation and the folding icon. Expansion can be uncontrolled with `defaultExpandedRowKeys` or controlled with `expandedRowKeys`.
 
 ```typescript jsx
-const [expandedRowKeys, setExpandedRowKeys] = React.useState(['group-a']);
+const [expandedRowKeys, setExpandedRowKeys] = React.useState<React.Key[]>(['group-a']);
+const [checkedRowKeys, setCheckedRowKeys] = React.useState<React.Key[]>([]);
 
 <BGrid
   width={800}
@@ -1017,6 +1018,11 @@ const [expandedRowKeys, setExpandedRowKeys] = React.useState(['group-a']);
   columns={columns}
   data={rows}
   rowKey='id'
+  rowChecked={{
+    cascade: true,
+    checkedRowKeys,
+    onChange: (_, keys) => setCheckedRowKeys(keys),
+  }}
   tree={{
     parentRowKey: 'parentId',
     treeColumnId: 'name',
@@ -1027,6 +1033,16 @@ const [expandedRowKeys, setExpandedRowKeys] = React.useState(['group-a']);
 ```
 
 Rows whose parent is missing are treated as roots. Cycles are contained, the source row order is retained, and edit callbacks receive the original source index even when ancestors are collapsed.
+
+#### Cascading tree checkboxes
+
+Set `rowChecked.cascade` to `true` to link tree checkboxes. By default rows are independent. Radio buttons and flat grids always use independent selection.
+
+- Checking or clearing a parent affects all selectable descendants, including collapsed and filtered-out rows. Checking a partially selected parent selects its entire branch.
+- Parents show a mixed state when only some eligible descendants are checked. Only fully checked rows, including completed parents, appear in `checkedRowKeys`, source `checkedIndexes` and `getExportData({ rows: 'checked' })`.
+- An explicit parent key or index selects the branch. Supplying all child keys also checks the parent. With a row key configured, `checkedRowKeys` takes precedence over `checkedIndexes`. Prop updates and folding do not emit `onChange`. Each user toggle emits it once.
+- The header and the callback's `checkedAll` cover selectable leaves matching the client filter, regardless of folding. Ancestors shown for context do not select hidden siblings. Clearing the filter preserves selection.
+- Disabled rows retain their own state and are excluded from aggregation. Selectable descendants still participate. A parent with no selectable descendants acts as a leaf.
 
 ---
 
@@ -1090,7 +1106,7 @@ Below is a categorized reference of `<BGrid>` props. For exact TypeScript types,
 | `data`            | `BGridDataItem<T>[]`                                          | Array of row data wrapped in `{ values: T }`.                    |
 | `rowKey`          | `React.Key \| React.Key[]`                                    | Unique identifier field in `item.values` (string or array path). |
 | `selectedRowKey`  | `React.Key \| React.Key[]`                                    | Key of the currently focused/highlighted row.                    |
-| `rowChecked`        | `BGridRowChecked<T>`                                          | Checkbox / radio row selection configuration.                    |
+| `rowChecked`        | `BGridRowChecked<T>`                                          | Checkbox / radio selection. Set `cascade: true` to link tree checkboxes. |
 | `getRowClassName`   | `(ri: number, item: BGridDataItem<T>) => string \| undefined` | Custom row class name generator.                                 |
 | `enableLoadMore`    | `boolean`                                                     | Enables infinite scroll / load-more mechanism.                   |
 | `onLoadMore`        | `(params: { scrollLeft: number; scrollTop: number }) => void` | Callback fired when scrolling reaches the load-more threshold.   |
@@ -1200,6 +1216,7 @@ Below is a categorized reference of `<BGrid>` props. For exact TypeScript types,
 
 ```typescript
 interface BGridRowChecked<T> {
+  cascade?: boolean; // default false, tree checkboxes only
   isRadio?: boolean;
   checkedIndexes?: number[];
   checkedRowKeys?: React.Key[];

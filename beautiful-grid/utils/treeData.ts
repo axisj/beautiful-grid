@@ -35,28 +35,7 @@ function flatFallback<T>(data: BGridDataItem<T>[], diagnostics: BGridTreeDiagnos
   };
 }
 
-/** Projects flat parent-key data into visible pre-order rows without mutating the input. */
-export function projectTreeData<T>(params: {
-  data: BGridDataItem<T>[];
-  rowKey: Key | Key[];
-  parentRowKey: Key | Key[];
-  expandedRowKeys: readonly Key[];
-  includedSourceIndexes?: readonly number[];
-  orderedSourceIndexes?: readonly number[];
-}): BGridTreeProjection<T> {
-  const { data, rowKey, parentRowKey, expandedRowKeys, includedSourceIndexes, orderedSourceIndexes } = params;
-  if (data.length === 0) {
-    return {
-      valid: true,
-      data: [],
-      sourceIndexByVisibleIndex: [],
-      visibleIndexBySourceIndex: new Map(),
-      metaByRowKey: new Map(),
-      metaBySourceIndex: new Map(),
-      diagnostics: [],
-    };
-  }
-
+export function buildTreeStructure<T>(data: BGridDataItem<T>[], rowKey: Key | Key[], parentRowKey: Key | Key[]) {
   const diagnostics: BGridTreeDiagnostic[] = [];
   const keys: Key[] = new Array(data.length);
   const indexByKey = new Map<Key, number>();
@@ -72,11 +51,12 @@ export function projectTreeData<T>(params: {
     else indexByKey.set(key, sourceIndex);
   });
 
-  if (diagnostics.length > 0) return flatFallback(data, diagnostics);
-
   const parentIndexes: Array<number | undefined> = new Array(data.length);
   const childrenByParentIndex = new Map<number, number[]>();
   const roots: number[] = [];
+
+  const structure = { diagnostics, keys, parentIndexes, childrenByParentIndex, roots };
+  if (diagnostics.length) return structure;
 
   data.forEach((item, sourceIndex) => {
     const parentKey = getCellValueByRowKey(parentRowKey, item.values) as Key | null | undefined;
@@ -108,22 +88,56 @@ export function projectTreeData<T>(params: {
     });
   }
 
+  return structure;
+}
+
+export type TreeStructure = ReturnType<typeof buildTreeStructure>;
+
+/** Projects flat parent-key data into visible pre-order rows without mutating the input. */
+export function projectTreeData<T>(params: {
+  data: BGridDataItem<T>[];
+  rowKey: Key | Key[];
+  parentRowKey: Key | Key[];
+  expandedRowKeys: readonly Key[];
+  includedSourceIndexes?: readonly number[];
+  orderedSourceIndexes?: readonly number[];
+}): BGridTreeProjection<T> {
+  const { data, rowKey, parentRowKey } = params;
+  return projectTreeRows({ ...params, structure: buildTreeStructure(data, rowKey, parentRowKey) });
+}
+
+export function projectTreeRows<T>(params: {
+  data: BGridDataItem<T>[];
+  structure: TreeStructure;
+  expandedRowKeys: readonly Key[];
+  includedSourceIndexes?: readonly number[];
+  orderedSourceIndexes?: readonly number[];
+}): BGridTreeProjection<T> {
+  const { data, structure, expandedRowKeys, includedSourceIndexes, orderedSourceIndexes } = params;
+  const { diagnostics, keys, parentIndexes, childrenByParentIndex } = structure;
   if (diagnostics.length > 0) return flatFallback(data, diagnostics);
 
   const orderRank = new Map<number, number>();
   orderedSourceIndexes?.forEach((sourceIndex, rank) => orderRank.set(sourceIndex, rank));
-  const compareSourceOrder = (left: number, right: number) =>
-    (orderRank.get(left) ?? Number.MAX_SAFE_INTEGER) - (orderRank.get(right) ?? Number.MAX_SAFE_INTEGER) ||
-    left - right;
-  roots.sort(compareSourceOrder);
-  childrenByParentIndex.forEach(children => children.sort(compareSourceOrder));
+  // Never sort the shared structure in place. Only visible sibling groups need ordering.
+  const ordered = (indexes: number[]) =>
+    !orderedSourceIndexes || indexes.length < 2
+      ? indexes
+      : indexes
+          .slice()
+          .sort(
+            (left, right) =>
+              (orderRank.get(left) ?? Number.MAX_SAFE_INTEGER) - (orderRank.get(right) ?? Number.MAX_SAFE_INTEGER) ||
+              left - right,
+          );
+  const roots = ordered(structure.roots);
 
   const included = includedSourceIndexes ? new Set(includedSourceIndexes) : undefined;
   const forcedExpanded = new Set<number>();
   if (included) {
     for (const matchedIndex of includedSourceIndexes ?? []) {
       let current = parentIndexes[matchedIndex];
-      while (current !== undefined) {
+      while (current !== undefined && !forcedExpanded.has(current)) {
         included.add(current);
         forcedExpanded.add(current);
         current = parentIndexes[current];
@@ -182,9 +196,10 @@ export function projectTreeData<T>(params: {
     // them keeps folding work proportional to the visible hierarchy, not all input rows.
     if (!visible || !effectiveExpanded) continue;
 
+    const orderedChildren = ordered(children);
     for (let childIndex = children.length - 1; childIndex >= 0; childIndex--) {
       stack.push({
-        sourceIndex: children[childIndex],
+        sourceIndex: orderedChildren[childIndex],
         depth: depth + 1,
         visible: true,
         siblingIndex: childIndex,

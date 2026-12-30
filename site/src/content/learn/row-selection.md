@@ -7,7 +7,7 @@ locale: "ko"
 canonicalPath: "/learn/row-selection"
 demoId: "row-selection"
 features: ["rowChecked", "checkbox", "radio", "checkedRowKeys", "indeterminate", "batch-action"]
-relatedGuides: ["getting-started", "basic", "focus", "editing"]
+relatedGuides: ["getting-started", "basic", "focus", "editing", "tree-folding"]
 relatedApi: ["/api/props#rowchecked", "/api/props#bgridrowchecked-checkedrowkeys", "/api/props#selectedrowkey"]
 lastReviewedAt: "2026-08-17"
 indexable: true
@@ -148,6 +148,9 @@ export default function PaymentApprovalGrid() {
 
 ```tsx
 interface BGridRowChecked<T> {
+  cascade?: boolean;
+  disabled?: (index: number, item: BGridDataItem<T>) => boolean;
+
   // true이면 단일 선택 라디오 UI를 사용
   isRadio?: boolean;
 
@@ -161,10 +164,12 @@ interface BGridRowChecked<T> {
   onChange: (
     checkedIndexes: number[],
     checkedRowKeys: React.Key[],
-    checkedAll: boolean | 'indeterminate'
+    checkedAll?: boolean | 'indeterminate'
   ) => void;
 }
 ```
+
+[트리 폴딩](/learn/tree-folding)에서 `rowChecked.cascade`를 `true`로 설정하면 부모와 자손의 선택이 연동됩니다. 기본값은 `false`입니다. 부분 선택된 부모는 체크박스에 가로선으로 표시되고 선택 키 목록에서 제외됩니다.
 
 ---
 
@@ -172,7 +177,7 @@ interface BGridRowChecked<T> {
 
 > [!TIP]
 > **1. 인덱스(`checkedIndexes`) 대신 키(`checkedRowKeys`)를 사용하세요**:
-> 사용자가 컬럼 정렬(Sort)을 바꾸거나 검색 필터를 적용하면 행의 인덱스(0, 1, 2...)는 계속 바뀝니다. `rowKey="id"`와 `checkedRowKeys`를 사용하면 정렬이나 필터가 변경되어도 선택한 데이터가 정확하게 유지됩니다.
+> `checkedIndexes`는 원본 배열의 인덱스입니다. 배열을 교체하거나 순서를 바꾸면 같은 인덱스가 다른 행을 가리킬 수 있습니다. `rowKey="id"`와 `checkedRowKeys`를 사용하면 정렬이나 필터가 변경되어도 선택한 데이터가 정확하게 유지됩니다.
 
 > [!NOTE]
 > **2. 단일 선택 라디오(`isRadio: true`) 사용 시**:

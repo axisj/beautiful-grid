@@ -23,13 +23,14 @@ import {
   BGridSortParam,
   SortedColumn,
 } from '../types';
+import { getCheckedAll } from '../utils/checkedIndexes';
+import { rebindTreeChecks, toggleTreeCheck, toggleTreeHeader, treeCheckedAll } from '../utils/treeChecked';
 import { clampCellAddress } from '../utils/coordinate';
 import {
   applyFilterToQuery,
   applyChangesToItem,
   applySortToQuery,
   clearFilterFromQuery,
-  getCheckedAll,
   createNextValues,
   createCheckboxEditorContext,
   getCellValueByRowKey,
@@ -124,6 +125,7 @@ export type AppStoreInitialState<T = any> = Partial<
     | 'contentBodyHeight'
     | 'displayItemCount'
     | 'checkedIndexesMap'
+    | 'treeChecks'
     | 'rowChecked'
     | 'checkedAll'
     | 'sort'
@@ -234,6 +236,7 @@ export function AppStoreProvider<T = any>({ children, initialState }: AppStorePr
       contentBodyHeight: initialState?.contentBodyHeight ?? 0,
       displayItemCount: initialState?.displayItemCount ?? 0,
       checkedIndexesMap: initialState?.checkedIndexesMap ?? new Map(),
+      treeChecks: initialState?.treeChecks,
       checkedAll: initialState?.checkedAll ?? false,
       displayPaginationLength: initialState?.displayPaginationLength ?? 0,
       loading: initialState?.loading ?? false,
@@ -391,7 +394,7 @@ export function AppStoreProvider<T = any>({ children, initialState }: AppStorePr
             ));
         const preservesEditedRows = state.sourceData === sourceData && mappingUnchanged;
         const checkedAll =
-          mappingUnchanged && state.data.length === data.length
+          state.treeChecks || (mappingUnchanged && state.data.length === data.length)
             ? state.checkedAll
             : getCheckedAll(data.length, state.checkedIndexesMap, sourceIndexByVisibleIndex);
         set(
@@ -703,8 +706,26 @@ export function AppStoreProvider<T = any>({ children, initialState }: AppStorePr
         set({ checkedIndexesMap: new Map([...checkedIndexesMap]), checkedAll });
         get().rowChecked?.onChange(checkedIndexes, checkedRowKeys, checkedAll);
       },
+      setTreeCheck: (index, checked) => {
+        const { disabled, treeChecks, sourceData, rowChecked } = get();
+        if (disabled || !treeChecks) return;
+        const next = index === undefined
+          ? toggleTreeHeader(treeChecks, checked)
+          : toggleTreeCheck(treeChecks, index, checked);
+        if (next === treeChecks) return;
+        const { checkedIndexesMap } = next;
+        const checkedAll = treeCheckedAll(next);
+        const indexes = [...checkedIndexesMap.keys()];
+        for (const i of treeChecks.checkedIndexesMap.keys()) {
+          if (!checkedIndexesMap.has(i)) sourceData[i].checked = false;
+        }
+        for (const i of indexes) sourceData[i].checked = true;
+        set({ treeChecks: next, checkedIndexesMap, checkedAll });
+        rowChecked?.onChange(indexes, indexes.map(i => next.model.structure.keys[i]), checkedAll);
+      },
       setCheckedAll: checkedAll => {
         if (get().disabled) return;
+        if (get().treeChecks) return get().setTreeCheck(undefined, checkedAll === true);
         const rowKey = get().rowKey;
         const data = get().data;
         const sourceData = get().sourceData.length > 0 ? get().sourceData : get().data;
@@ -743,13 +764,22 @@ export function AppStoreProvider<T = any>({ children, initialState }: AppStorePr
       setRowChecked: rowChecked => {
         set({ rowChecked });
       },
-      setCheckedIndexesMap: checkedIndexesMap => {
-        const data = get().data;
-        const sourceIndexByVisibleIndex = get().sourceIndexByVisibleIndex;
-
-        const checkedAll = getCheckedAll(data.length, checkedIndexesMap, sourceIndexByVisibleIndex);
-
-        set({ checkedIndexesMap, checkedAll });
+      setCheckedIndexesMap: (checkedIndexesMap, treeChecks, uncontrolled) => {
+        const state = get();
+        if (treeChecks) {
+          if (uncontrolled && state.treeChecks && state.treeChecks !== treeChecks) {
+            treeChecks = rebindTreeChecks(state.treeChecks, treeChecks.model);
+          }
+          checkedIndexesMap = treeChecks.checkedIndexesMap;
+          state.sourceData.forEach((item, index) => {
+            const checked = checkedIndexesMap.has(index);
+            if (item.checked !== checked) item.checked = checked;
+          });
+        }
+        const checkedAll = treeChecks
+          ? treeCheckedAll(treeChecks)
+          : getCheckedAll(state.data.length, checkedIndexesMap, state.sourceIndexByVisibleIndex);
+        set({ checkedIndexesMap, treeChecks, checkedAll });
       },
       setColumnWidth: (columnIndex, options) => {
         if (get().disabled) return;

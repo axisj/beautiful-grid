@@ -1,3 +1,4 @@
+import type { TreeChecks } from '../utils/treeChecked';
 import * as React from 'react';
 import { Key, useCallback, useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -113,6 +114,7 @@ interface Props<T> {
 
   rowChecked?: BGridRowChecked<T>;
   checkedIndexesMap: Map<number, any>;
+  treeChecks?: TreeChecks;
   sort?: BGridSortInfo;
   sortParams?: Record<string, BGridSortParam>;
   dataQuery?: BGridDataQuery;
@@ -2068,9 +2070,10 @@ function Table<T>(props: Props<T>) {
   }, [props.columnGroups, props.columns, props.columnsGroup, setColumnGroups, setColumns, setColumnsGroup]);
 
   // [Group 6] Row check, sort & query state
+  const uncontrolledChecks = !props.rowChecked?.checkedRowKeys && !props.rowChecked?.checkedIndexes;
   useEffect(() => {
-    if (props.checkedIndexesMap !== undefined) setCheckedIndexesMap(props.checkedIndexesMap);
-  }, [props.checkedIndexesMap, setCheckedIndexesMap]);
+    setCheckedIndexesMap(props.checkedIndexesMap, props.treeChecks, uncontrolledChecks);
+  }, [props.checkedIndexesMap, props.treeChecks, uncontrolledChecks, setCheckedIndexesMap]);
 
   useEffect(() => {
     setRowChecked(props.rowChecked);

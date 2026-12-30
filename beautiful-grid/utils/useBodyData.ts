@@ -167,7 +167,9 @@ export function useBodyData(startIdx: number, endNumber: number, data: BGridData
   const handleChangeChecked = React.useCallback(
     async (index: number, checked: boolean) => {
       const sourceIndex = sourceIndexByVisibleIndex?.[index] ?? index;
-      const sourceItem = store.getState().sourceData[sourceIndex];
+      const state = store.getState();
+      if (state.treeChecks) return state.setTreeCheck(sourceIndex, checked);
+      const sourceItem = state.sourceData[sourceIndex];
       if (sourceItem && sourceItem !== data[index]) sourceItem.checked = checked;
       if (data[index]) data[index].checked = checked;
       if (checked) {

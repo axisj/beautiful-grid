@@ -6,7 +6,7 @@ order: 32
 locale: 'en'
 canonicalPath: '/en/learn/tree-folding'
 demoId: 'tree-folding'
-features: ['tree', 'folding', 'parent-row-key', 'virtual-scroll', 'accessibility']
+features: ['tree', 'folding', 'rowChecked', 'cascade', 'parent-row-key', 'virtual-scroll', 'accessibility']
 relatedGuides: ['data-and-columns', 'sorting-filtering', 'frozen-columns', 'row-selection']
 relatedApi: ['/en/api/props#tree', '/en/api/props#rowkey']
 sinceVersion: '1.0.12'
@@ -95,10 +95,38 @@ Client sorting stays within sibling groups, so parents and children are never se
 
 The on-screen `visibleIndex` can change as branches fold. Row selection and edit callbacks retain the flat input array's `sourceIndex`, and edit metadata exposes the root-to-row key path as `meta.tree.path`.
 
+## Cascading tree checkboxes
+
+Enable `rowChecked.cascade` to check an entire branch, including collapsed or filtered-out descendants. In the demo, select one project under Frontend. Its team and division show a mixed state. Check the team to select all its projects, then collapse and reopen it to see the same selection.
+
+```tsx
+const [checkedRowKeys, setCheckedRowKeys] = React.useState<React.Key[]>([]);
+
+<BGrid
+  width={800}
+  height={420}
+  data={rows}
+  columns={columns}
+  rowKey="id"
+  tree={{ parentRowKey: 'parentId' }}
+  rowChecked={{
+    cascade: true,
+    checkedRowKeys,
+    onChange: (_, keys) => setCheckedRowKeys(keys),
+  }}
+/>
+```
+
+- An explicit parent key or source index selects the whole branch. Selecting every eligible child also checks the parent. With a row key, `checkedRowKeys` takes precedence over `checkedIndexes`.
+- Each user toggle emits one `onChange`. Updating props, sorting, filtering and folding preserve selection without emitting an event. Partially checked rows are excluded from the returned selection and checked-row exports.
+- The header and `checkedAll` count selectable leaves that match the client filter, even in collapsed branches. Checking the header leaves unmatched siblings alone. Checking a parent directly includes them.
+- Disabled rows retain their own state and do not count toward their parent. Their selectable descendants still participate. A parent with no selectable descendants acts as a leaf.
+- The default is `false`. Radio buttons and flat grids always select independently.
+
 ## Limitations
 
 - Row reordering and cell merging are disabled in tree mode.
 - Pivot mode takes precedence and disables tree mode.
-- Lazy child loading and cascading parent-to-child selection are not supported yet.
+- Lazy child loading is not supported.
 - A row whose parent cannot be found is treated as a root.
 - Missing or duplicate row keys and cycles produce a development warning and safely fall back to flat rows.

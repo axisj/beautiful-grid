@@ -1,3 +1,4 @@
+import type { TreeChecks } from './utils/treeChecked';
 import React, { ReactNode } from 'react';
 
 export type AlignDirection = 'left' | 'center' | 'right';
@@ -334,6 +335,8 @@ export interface BGridPage {
 }
 
 export interface BGridRowChecked<T> {
+  /** Link parent and descendant checkboxes in tree mode. Defaults to false. */
+  cascade?: boolean;
   isRadio?: boolean;
   checkedIndexes?: number[];
   checkedRowKeys?: React.Key[];
@@ -1282,6 +1285,7 @@ export interface AppModel<T> extends BGridProps<T> {
   scrollTop: number;
   scrollLeft: number;
   checkedIndexesMap: Map<number, any>;
+  treeChecks?: TreeChecks;
   checkedAll: CheckedAll;
   sortParams?: Record<string, BGridSortParam>;
   dataQuery?: BGridDataQuery;
@@ -1354,6 +1358,7 @@ export interface AppActions<T> {
   closeTransientSurfaces: (except?: 'search' | 'toolbox' | 'contextMenu') => void;
   setCheckedIndexes: (ids: number[]) => void;
   setCheckedAll: (checkedAll: CheckedAll) => void;
+  setTreeCheck: (index: number | undefined, checked: boolean) => void;
   setColumnWidth: (
     columnIndex: number,
     options?: {
@@ -1382,7 +1387,7 @@ export interface AppActions<T> {
   setFrozenColumnIndex: (frozenColumnIndex: number) => void;
   setFrozenRowCount: (frozenRowCount: number) => void;
   setFrozenRowsHeight: (frozenRowsHeight: number) => void;
-  setCheckedIndexesMap: (checkedIndexesMap: Map<number, any>) => void;
+  setCheckedIndexesMap: (checkedIndexesMap: Map<number, any>, treeChecks?: TreeChecks, uncontrolled?: boolean) => void;
 
   setRowChecked: (rowChecked?: BGridRowChecked<T>) => void;
   setSort: (sort?: BGridSortInfo) => void;

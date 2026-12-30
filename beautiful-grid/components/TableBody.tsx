@@ -207,13 +207,14 @@ function TableBody({
   );
 
   // [Selector Group 3] Row State - 행 상태
-  const { rowKey, selectedRowKey, reorderingInfo, checkedIndexesMap, rowChecked, showLineNumber, reorder } =
+  const { rowKey, selectedRowKey, reorderingInfo, checkedIndexesMap, partial, rowChecked, showLineNumber, reorder } =
     useAppStore(
       useShallow(s => ({
         rowKey: s.rowKey,
         selectedRowKey: s.selectedRowKey,
         reorderingInfo: s.reorderingInfo,
         checkedIndexesMap: s.checkedIndexesMap,
+        partial: s.treeChecks?.partial,
         rowChecked: s.rowChecked,
         showLineNumber: s.showLineNumber,
         reorder: s.reorder,
@@ -366,6 +367,7 @@ function TableBody({
                 hasRowChecked={hasRowChecked}
                 isRadio={Boolean(isRadio)}
                 checked={checkedIndexesMap.has(sourceIndex)}
+                indeterminate={partial?.has(sourceIndex) ?? false}
                 rowCheckedDisabled={Boolean(disabled || rowChecked?.disabled?.(sourceIndex, item))}
                 rowStatus={rowStatus}
                 active={active}

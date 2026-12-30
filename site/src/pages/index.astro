@@ -2,6 +2,7 @@
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 import { getCollection } from 'astro:content';
 import HomeHeroGrid from '../components/home/HomeHeroGrid';
+import SpreadsheetPreview from '../components/home/SpreadsheetPreview.astro';
 import { productFacts } from '../data/productFacts';
 import { bundleMetrics } from '../data/bundleMetrics';
 import { aiContextMetrics } from '../data/aiContextMetrics';
@@ -537,6 +538,8 @@ const localizedWhyBGridItems = localize(whyBGridItems);
         </div>
       </div>
     </section>
+
+    <SpreadsheetPreview locale={locale} />
 
     <section class="section quick-start-section">
       <div class="container">

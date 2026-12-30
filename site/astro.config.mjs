@@ -83,6 +83,7 @@ export default defineConfig({
         'antd',
         'class-variance-authority',
         'dayjs',
+        'fast-formula-parser',
         'lucide-react',
         'uuid',
       ],

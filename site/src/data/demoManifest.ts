@@ -15,6 +15,22 @@ const editingExampleSources = ['examples/editing/shared.ts', 'examples/editing/e
 const editingIconSources = [...editingExampleSources, 'examples/editing/editorIcons.tsx'];
 
 export const demoManifest: Record<string, DemoManifestItem> = {
+  spreadsheet: {
+    componentFile: 'SpreadsheetPrototypeExample.tsx',
+    sourceFiles: [
+      'examples/SpreadsheetPrototypeExample.tsx',
+      'examples/spreadsheet-prototype/BGridSheet.tsx',
+      'examples/spreadsheet-prototype/types.ts',
+      'examples/spreadsheet-prototype/document.ts',
+      'examples/spreadsheet-prototype/engine.ts',
+      'examples/spreadsheet-prototype/references.ts',
+      'examples/spreadsheet-prototype/clipboard.ts',
+      'examples/spreadsheet-prototype/spreadsheet.css',
+      'examples/spreadsheet-prototype/fast-formula-parser.d.ts',
+      'examples/spreadsheet-prototype/README.md',
+    ],
+    minHeight: 800,
+  },
   basic: {
     componentFile: 'BasicExample.tsx',
     sourceFiles: withContainerSources('BasicExample.tsx'),

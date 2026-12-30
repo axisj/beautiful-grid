@@ -1,0 +1,57 @@
+---
+import { localizePath, type Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = (ko: string, en: string) => locale === 'en' ? en : ko;
+---
+<section class="sheet-preview" aria-labelledby="sheet-preview-title" data-home-spreadsheet>
+  <div class="container sheet-preview-layout">
+    <div class="sheet-preview-copy">
+      <p class="sheet-preview-eyebrow">BGridSheet <span>{t('실험 중', 'Experimental')}</span></p>
+      <h2 id="sheet-preview-title">{t('셀을 연결하면,\n숫자가 함께 바뀝니다.', 'Connect cells.\nLet numbers follow.')}</h2>
+      <p>{t('행을 조회하는 BGrid에서 한 걸음 더. 셀과 수식을 하나의 문서로 다루는 BGridSheet를 실험하고 있습니다. 다른 행을 참조하고, 범위를 선택하고, 계산한 문서를 다시 열어보세요.', 'A document companion to the row-oriented BGrid. We’re exploring BGridSheet for cells and formulas: reference other rows, pick ranges, and reopen your calculated document.')}</p>
+      <a class="sheet-preview-link" href={localizePath('/learn/spreadsheet', locale)}>{t('수식 입력 직접 해보기', 'Try entering a formula')} <span aria-hidden="true">↗</span></a>
+      <small>{t('별도 실험 예제 · 기존 BGrid 그대로 · npm 공개 전', 'Separate experiment · Existing BGrid unchanged · Not yet a public npm API')}</small>
+    </div>
+    <div class="sheet-preview-card" aria-label={t('범위 합계 수식 예시', 'Example of a range sum formula')}>
+      <div class="sheet-preview-bar"><span>D1</span><code>ƒx <b>=SUM(A1:B3)</b></code><span class="sheet-preview-dot" aria-hidden="true"></span></div>
+      <div class="sheet-preview-table-wrap"><table>
+        <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+        <tbody>
+          <tr><th>1</th><td class="sheet-ref">10</td><td class="sheet-ref">20</td><td>30</td><td class="sheet-answer">210</td></tr>
+          <tr><th>2</th><td class="sheet-ref">30</td><td class="sheet-ref">40</td><td>70</td><td></td></tr>
+          <tr><th>3</th><td class="sheet-ref">50</td><td class="sheet-ref">60</td><td>110</td><td></td></tr>
+        </tbody>
+      </table></div>
+      <div class="sheet-preview-caption"><span>SUM · AVERAGE · IF</span><span>{t('참조 → 계산 → 저장', 'Reference → calculate → save')}</span></div>
+    </div>
+  </div>
+</section>
+<style>
+  .sheet-preview { padding: 80px 0; border-top: 1px solid var(--site-border); border-bottom: 1px solid var(--site-border); background: var(--site-surface); }
+  .sheet-preview-layout { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; }
+  .sheet-preview-eyebrow { display: flex; align-items: center; gap: 12px; color: var(--site-accent); font-size: 15px; font-weight: 650; margin: 0 0 18px; }
+  .sheet-preview-eyebrow span { border: 1px solid var(--site-border); border-radius: 20px; padding: 3px 9px; font-size: 13px; color: var(--site-text-secondary); font-weight: 400; }
+  h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.3; letter-spacing: -.035em; white-space: pre-line; margin: 0 0 20px; color: var(--site-text-primary); }
+  .sheet-preview-copy > p:not(.sheet-preview-eyebrow) { color: var(--site-text-secondary); font-size: 16px; line-height: 1.8; margin: 0 0 24px; max-width: 520px; }
+  .sheet-preview-link { display: inline-flex; align-items: center; gap: 22px; color: var(--site-accent); font-size: 15px; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 5px; }
+  .sheet-preview-link:hover { opacity: .75; }
+  .sheet-preview-copy small { display: block; margin-top: 16px; font-size: 13px; color: var(--site-text-secondary); line-height: 1.6; }
+  .sheet-preview-card { min-width: 0; border: 1px solid var(--site-border); border-radius: 14px; overflow: hidden; background: var(--site-surface-elevated, var(--site-surface)); box-shadow: 0 16px 50px #192c6010; transform: rotate(-1deg); }
+  .sheet-preview-bar { display: flex; align-items: center; padding: 14px 16px; gap: 16px; border-bottom: 1px solid var(--site-border); font-size: 14px; color: var(--site-text-secondary); }
+  .sheet-preview-bar > span:first-child { font-family: ui-monospace, monospace; }
+  .sheet-preview-bar code { border-left: 1px solid var(--site-border); padding-left: 16px; color: var(--site-text-secondary); font-size: 14px; }
+  .sheet-preview-bar b { color: var(--site-accent); margin-left: 10px; font-weight: 500; }
+  .sheet-preview-dot { width: 7px; height: 7px; border-radius: 50%; background: #26a26d; margin-left: auto; }
+  .sheet-preview-table-wrap { overflow: auto; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; font: 14px/1.5 ui-monospace, monospace; color: var(--site-text-primary); }
+  th, td { height: 45px; text-align: right; padding: 8px 14px; border-right: 1px solid var(--site-border); border-bottom: 1px solid var(--site-border); font-weight: 400; }
+  th { text-align: center; color: var(--site-text-secondary); background: var(--site-accent-soft); }
+  th:first-child { width: 40px; padding: 8px 0; }
+  th:last-child, td:last-child { border-right: 0; }
+  .sheet-ref { color: var(--site-accent); background: var(--site-accent-soft); }
+  .sheet-answer { color: var(--site-accent); outline: 2px solid var(--site-accent); outline-offset: -2px; font-weight: 700; }
+  .sheet-preview-caption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; color: var(--site-text-secondary); font-size: 13px; }
+  @media (max-width: 900px) { .sheet-preview-layout { grid-template-columns: 1fr; gap: 36px; } .sheet-preview-card { transform: none; } .sheet-preview { padding: 56px 0; } }
+  @media (max-width: 480px) { th, td { padding: 8px; height: 38px; } .sheet-preview-bar { padding: 12px; gap: 10px; } .sheet-preview-caption { padding: 12px; } }
+</style>

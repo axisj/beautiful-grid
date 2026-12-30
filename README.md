@@ -1302,3 +1302,17 @@ npm run test -- --coverage
 ## License
 
 BeautifulGrid is open-source software licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [TRADEMARK.md](TRADEMARK.md) for brand usage guidelines.
+
+## Experimental BGridSheet preview
+
+A separate, non-published `BGridSheet` prototype explores document-based cells,
+`SUM` / `AVERAGE` / `IF`, cross-row references, range picking and JSON restoration.
+Run the dev site from this branch and open `/learn/spreadsheet` to try it. Source lives in
+`examples/spreadsheet-prototype/`; the example uses a local import.
+
+Existing `BGrid` props, exports and runtime are unchanged. There is no released
+`beautiful-grid/spreadsheet` entry yet. The formula engine is an example-only
+development dependency, loaded with the spreadsheet demo. This preview covers
+100 rows × 12 columns, not full Excel compatibility. See
+[the prototype plan](docs/bgrid-sheet-prototype-plan.md) for scope and usability
+adoption criteria.

@@ -1,0 +1,358 @@
+.bgrid-sheet {
+  min-width: 0;
+  --sheet-bg: var(--site-surface, #fff);
+  --sheet-fg: var(--site-text-primary, #172033);
+  --sheet-muted: var(--site-text-secondary, #596579);
+  --sheet-border: var(--site-border, #d8dfeb);
+  --sheet-accent: var(--site-accent, #315be8);
+  --sheet-tint: var(--site-accent-soft, #eef3ff);
+  color: var(--sheet-fg);
+  background: var(--sheet-bg);
+  border: 1px solid var(--sheet-border);
+  border-radius: 12px;
+  font: 14px/1.5 system-ui, sans-serif;
+  overflow: visible;
+}
+.bgrid-sheet button {
+  border: 1px solid var(--sheet-border);
+  background: var(--sheet-bg);
+  color: var(--sheet-fg);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.bgrid-sheet button:hover {
+  background: var(--sheet-tint);
+}
+.bgrid-sheet button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.bgrid-sheet :focus-visible {
+  outline: 2px solid var(--sheet-accent);
+  outline-offset: 2px;
+}
+.bgrid-sheet-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  flex-wrap: wrap;
+}
+.bgrid-sheet-tools strong {
+  font-weight: 650;
+}
+.bgrid-sheet-tools strong span {
+  font-size: 13px;
+  color: var(--sheet-muted);
+  font-weight: 400;
+  margin-left: 6px;
+}
+.bgrid-sheet-tools > div {
+  display: flex;
+  gap: 6px;
+}
+.bgrid-sheet-formula {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 1px solid var(--sheet-border);
+  border-bottom: 1px solid var(--sheet-border);
+}
+.bgrid-sheet-formula output {
+  width: 44px;
+  flex-shrink: 0;
+  text-align: center;
+  font-family: ui-monospace, monospace;
+  font-weight: 600;
+}
+.bgrid-sheet-formula > span {
+  color: var(--sheet-muted);
+  font-style: italic;
+}
+.bgrid-sheet-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.bgrid-sheet-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--sheet-border);
+  border-radius: 5px;
+  background: var(--sheet-bg);
+  color: var(--sheet-fg);
+  padding: 7px 9px;
+  font: 14px/1.5 ui-monospace, monospace;
+}
+.bgrid-sheet-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: min(340px, 100%);
+  border: 1px solid var(--sheet-border);
+  border-radius: 8px;
+  background: var(--sheet-bg);
+  box-shadow: 0 8px 24px #0002;
+  padding: 5px;
+}
+.bgrid-sheet-suggestions button {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  border: 0;
+  text-align: left;
+}
+.bgrid-sheet-suggestions button[aria-selected='true'] {
+  background: var(--sheet-tint);
+  color: var(--sheet-accent);
+}
+.bgrid-sheet-suggestions button span {
+  color: var(--sheet-muted);
+  font-size: 13px;
+}
+.bgrid-sheet-suggestions small {
+  display: block;
+  color: var(--sheet-muted);
+  padding: 7px;
+  font-size: 13px;
+}
+.bgrid-sheet-hint {
+  padding: 7px 12px;
+  min-height: 34px;
+  box-sizing: border-box;
+  font-size: 13px;
+  color: var(--sheet-muted);
+}
+.bgrid-sheet-viewport {
+  overflow: auto;
+  height: 310px;
+  overscroll-behavior: contain;
+  position: relative;
+  outline-offset: -2px !important;
+}
+.bgrid-sheet-viewport table {
+  table-layout: fixed;
+  border-spacing: 0;
+  width: 1244px;
+  border-collapse: separate;
+  user-select: none;
+  touch-action: pan-x pan-y;
+}
+.bgrid-sheet-viewport th,
+.bgrid-sheet-viewport td {
+  box-sizing: border-box;
+  height: 30px;
+  max-height: 30px;
+  padding: 3px 8px;
+  border-right: 1px solid var(--sheet-border);
+  border-bottom: 1px solid var(--sheet-border);
+  width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+}
+.bgrid-sheet-viewport th {
+  text-align: center;
+  background: var(--sheet-tint);
+  color: var(--sheet-muted);
+  font-size: 13px;
+}
+.bgrid-sheet-viewport th:first-child {
+  width: 44px;
+}
+.bgrid-sheet-viewport td {
+  text-align: right;
+  color: var(--sheet-fg);
+  cursor: cell;
+}
+.bgrid-sheet-viewport td.bgrid-sheet-selected {
+  background: var(--sheet-tint);
+}
+.bgrid-sheet-viewport td.bgrid-sheet-active {
+  outline: 2px solid var(--sheet-accent);
+  outline-offset: -2px;
+}
+.bgrid-sheet-viewport td.bgrid-sheet-origin {
+  outline: 2px dashed var(--sheet-accent);
+  outline-offset: -2px;
+}
+.bgrid-sheet-viewport td.bgrid-sheet-calculated {
+  color: var(--sheet-accent);
+}
+.bgrid-sheet-cell-draft {
+  font-family: ui-monospace, monospace;
+}
+.bgrid-sheet-viewport td.bgrid-sheet-ref-0 {
+  background: color-mix(in srgb, #3779ff 16%, var(--sheet-bg));
+  box-shadow: inset 0 0 0 1px #3779ff;
+}
+.bgrid-sheet-viewport td.bgrid-sheet-ref-1 {
+  background: color-mix(in srgb, #d77716 16%, var(--sheet-bg));
+  box-shadow: inset 0 0 0 1px #d77716;
+}
+.bgrid-sheet-viewport td.bgrid-sheet-ref-2 {
+  background: color-mix(in srgb, #a259d1 16%, var(--sheet-bg));
+  box-shadow: inset 0 0 0 1px #a259d1;
+}
+.bgrid-sheet-viewport td.bgrid-sheet-ref-3 {
+  background: color-mix(in srgb, #24966b 16%, var(--sheet-bg));
+  box-shadow: inset 0 0 0 1px #24966b;
+}
+.bgrid-sheet-viewport td.bgrid-sheet-error {
+  color: #c33b40;
+}
+.bgrid-sheet-status {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--sheet-border);
+  font-size: 13px;
+  color: var(--sheet-muted);
+}
+.bgrid-sheet-message {
+  padding: 0 12px 8px;
+  margin: 0;
+  min-height: 24px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sheet-example {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 16px;
+}
+.sheet-example-banner {
+  border-left: 3px solid var(--site-accent, #315be8);
+  padding: 12px 16px;
+  background: var(--site-accent-soft, #eef3ff);
+  color: var(--site-text-primary, #172033);
+  border-radius: 6px;
+  font-size: 14px;
+}
+.sheet-example-banner p {
+  margin: 4px 0 0;
+}
+.sheet-example-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sheet-example-controls button,
+.sheet-example-file {
+  border: 1px solid var(--site-border, #d8dfeb);
+  padding: 7px 11px;
+  border-radius: 6px;
+  background: var(--site-surface, #fff);
+  color: var(--site-text-primary, #172033);
+  font: 14px/1.5 system-ui, sans-serif;
+  cursor: pointer;
+}
+.sheet-example-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--site-text-primary, #172033);
+}
+.sheet-example-controls input[type='checkbox'] {
+  accent-color: var(--site-accent, #315be8);
+}
+.sheet-example-controls input[type='file'] {
+  max-width: 240px;
+  font-size: 13px;
+}
+.sheet-example-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--site-text-secondary, #596579);
+}
+.sheet-example-tasks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.sheet-example-tasks > div {
+  padding: 12px;
+  border: 1px solid var(--site-border, #d8dfeb);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--site-text-primary, #172033);
+}
+.sheet-example-tasks p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--site-text-secondary, #596579);
+}
+.sheet-example-tasks code {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .sheet-example-tasks {
+    grid-template-columns: 1fr;
+  }
+  .bgrid-sheet-formula {
+    gap: 5px;
+    padding: 8px;
+  }
+  .bgrid-sheet-formula > span {
+    display: none;
+  }
+  .bgrid-sheet-tools {
+    padding: 10px;
+  }
+  .bgrid-sheet-viewport {
+    height: 300px;
+  }
+}
+
+/* Standalone demos have a fixed-height shell; keep long mobile tasks reachable. */
+body.demo-only-body:has(.sheet-example) {
+  overflow-y: auto;
+}
+.bgrid-sheet-ref-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 12px 6px;
+  font: 13px/1.5 ui-monospace, monospace;
+}
+.bgrid-sheet-ref-legend span {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border-left: 3px solid currentColor;
+}
+.bgrid-sheet-ref-legend .bgrid-sheet-ref-0 {
+  color: #3779ff;
+}
+.bgrid-sheet-ref-legend .bgrid-sheet-ref-1 {
+  color: #d77716;
+}
+.bgrid-sheet-ref-legend .bgrid-sheet-ref-2 {
+  color: #a259d1;
+}
+.bgrid-sheet-ref-legend .bgrid-sheet-ref-3 {
+  color: #24966b;
+}
+
+:root[data-theme='dark'] .bgrid-sheet-viewport td.bgrid-sheet-error {
+  color: #ff8c96;
+}
+
+.bgrid-sheet button[aria-pressed='true'] {
+  background: var(--sheet-tint);
+  color: var(--sheet-accent);
+  border-color: var(--sheet-accent);
+}

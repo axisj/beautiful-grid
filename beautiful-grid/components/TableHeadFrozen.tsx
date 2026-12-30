@@ -43,11 +43,12 @@ function TableHeadFrozen({ container }: Props) {
   );
 
   // [Selector Group 2] Selection State - 선택 상태
-  const { rowChecked, showLineNumber, checkedAll } = useAppStore(
+  const { rowChecked, showLineNumber, checkedAll, noCheckTargets } = useAppStore(
     useShallow(s => ({
       rowChecked: s.rowChecked,
       showLineNumber: s.showLineNumber,
       checkedAll: s.checkedAll,
+      noCheckTargets: s.treeChecks?.model.headerSize === 0,
     })),
   );
 
@@ -116,7 +117,7 @@ function TableHeadFrozen({ container }: Props) {
                     <RowSelector
                       checked={checkedAll === true}
                       indeterminate={checkedAll === 'indeterminate'}
-                      disabled={!!disabled}
+                      disabled={!!disabled || noCheckTargets}
                       handleChange={checked => {
                         setCheckedAll(checked);
                       }}

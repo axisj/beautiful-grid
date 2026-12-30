@@ -123,7 +123,12 @@ export default function TreeFoldingExample() {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const { width, height } = useContainerSize(containerRef);
   const [expandedRowKeys, setExpandedRowKeys] = React.useState<React.Key[]>(() => [...initialExpandedRowKeys]);
+  const [checkedRowKeys, setCheckedRowKeys] = React.useState<React.Key[]>([]);
   const [query, setQuery] = React.useState<BGridDataQuery>({ sortParams: [], filterParams: [] });
+
+  const selectedKeys = checkedRowKeys.length
+    ? ` · ${checkedRowKeys.slice(0, 3).join(', ')}${checkedRowKeys.length > 3 ? '…' : ''}`
+    : '';
 
   return (
     <DataGridContainer ref={containerRef}>
@@ -134,6 +139,11 @@ export default function TreeFoldingExample() {
         data={data}
         rowKey='id'
         msg={exampleMsg}
+        rowChecked={{
+          cascade: true,
+          checkedRowKeys,
+          onChange: (_, keys) => setCheckedRowKeys(keys),
+        }}
         tree={{
           parentRowKey: 'parentId',
           treeColumnId: 'name',
@@ -149,9 +159,9 @@ export default function TreeFoldingExample() {
         status={{
           content: ({ visibleItems }) =>
             t(
-              `원본 ${data.length.toLocaleString()}행 · 현재 ${visibleItems.toLocaleString()}행`,
-              `${data.length.toLocaleString()} source rows · ${visibleItems.toLocaleString()} visible`,
-            ),
+              `원본 ${data.length.toLocaleString()}행 · 현재 ${visibleItems.toLocaleString()}행 · 선택 ${checkedRowKeys.length.toLocaleString()}행`,
+              `${data.length.toLocaleString()} source rows · ${visibleItems.toLocaleString()} visible · ${checkedRowKeys.length.toLocaleString()} checked`,
+            ) + selectedKeys,
         }}
         variant='vertical-bordered'
       />

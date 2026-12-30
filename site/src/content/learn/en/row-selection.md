@@ -7,7 +7,7 @@ locale: "en"
 canonicalPath: "/en/learn/row-selection"
 demoId: "row-selection"
 features: ["rowChecked", "checkbox", "radio", "checkedRowKeys", "indeterminate", "batch-action"]
-relatedGuides: ["getting-started", "basic", "focus", "editing"]
+relatedGuides: ["getting-started", "basic", "focus", "editing", "tree-folding"]
 relatedApi: ["/en/api/props#rowchecked", "/en/api/props#bgridrowchecked-checkedrowkeys", "/en/api/props#selectedrowkey"]
 lastReviewedAt: "2026-08-17"
 indexable: true
@@ -149,6 +149,9 @@ Pass an object to the `rowChecked` prop to add dedicated selection controls—ch
 
 ```tsx
 interface BGridRowChecked<T> {
+  cascade?: boolean;
+  disabled?: (index: number, item: BGridDataItem<T>) => boolean;
+
   // Use a single-selection radio UI when true
   isRadio?: boolean;
 
@@ -162,10 +165,12 @@ interface BGridRowChecked<T> {
   onChange: (
     checkedIndexes: number[],
     checkedRowKeys: React.Key[],
-    checkedAll: boolean | 'indeterminate'
+    checkedAll?: boolean | 'indeterminate'
   ) => void;
 }
 ```
+
+Set `rowChecked.cascade` to `true` for [cascading tree checkboxes](/en/learn/tree-folding). The default is `false`. Partially selected parents show a centered square and are excluded from the selected keys. Store the complete selection returned by `onChange`, including corrections at initialization or after data changes.
 
 ---
 
@@ -173,7 +178,7 @@ interface BGridRowChecked<T> {
 
 > [!TIP]
 > **1. Prefer keys (`checkedRowKeys`) to indexes (`checkedIndexes`)**:
-> Row indexes (`0`, `1`, `2`, and so on) change whenever the user sorts a column or applies a filter. Use `rowKey="id"` with `checkedRowKeys` to preserve the exact selected records when sorting or filtering changes.
+> `checkedIndexes` refers to the source array. Replacing or reordering that array can change which record each index identifies. Use `rowKey="id"` with `checkedRowKeys` to preserve the exact selected records when sorting or filtering changes.
 
 > [!NOTE]
 > **2. Using single-selection radio buttons (`isRadio: true`)**:

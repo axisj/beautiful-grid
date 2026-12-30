@@ -1,4 +1,7 @@
 import * as React from 'react';
+import { getCheckedAll } from './utils/checkedIndexes';
+import { buildTreeCheckModel, normalizeTreeChecks, treeCheckedAll } from './utils/treeChecked';
+import { buildTreeStructure, projectTreeRows } from './utils/treeData';
 import Table from './components/Table';
 import {
   AppModelColumn,
@@ -10,13 +13,11 @@ import {
   BGridDataQuery,
   BGridProps,
   BGridSortParam,
-  CheckedAll,
 } from './types';
 import {
   createPivotData,
   createRowHeightMetrics,
   buildHeaderMatrix,
-  countVisibleCheckedIndexes,
   findDuplicateColumnIds,
   getCellValueByRowKey,
   getColumnId,
@@ -24,7 +25,6 @@ import {
   getFrozenColumnsWidth,
   getTreeRowPath,
   processDataQuery,
-  projectTreeData,
   projectColumnVisibility,
   resolveStatusOptions,
   resolvePaginationViewOptions,
@@ -199,7 +199,6 @@ export function BGrid<T = Record<string, any>>({
       summary,
     ],
   );
-  const resolvedData = pivotData?.data ?? data;
   const resolvedPage = pivotEnabled ? undefined : page;
   const resolvedFrozenColumnIndex = visibilityProjection.frozenColumnIndex;
   const resolvedRowChecked = pivotEnabled ? undefined : rowChecked;
@@ -215,6 +214,12 @@ export function BGrid<T = Record<string, any>>({
   const resolvedGetRowClassName = pivotEnabled ? undefined : getRowClassName;
   const requestedTreeEnabled = !!tree && tree.enabled !== false;
   const treeEnabled = requestedTreeEnabled && !pivotEnabled && resolvedRowKey !== undefined;
+  const cascade = treeEnabled && !!resolvedRowChecked?.cascade && !resolvedRowChecked.isRadio;
+  // Each cascading grid owns its checked flags, even if callers share or freeze rows.
+  const resolvedData = React.useMemo(
+    () => (cascade ? data.map(item => ({ ...item, checked: false })) : pivotData?.data ?? data),
+    [cascade, data, pivotData],
+  );
   const requestedMasterDetailEnabled = !!masterDetail && masterDetail.enabled !== false;
   const masterDetailEnabled =
     requestedMasterDetailEnabled &&
@@ -639,34 +644,29 @@ export function BGrid<T = Record<string, any>>({
     };
   }, [queryColumns, resolvedData, resolvedDataControl?.mode, resolvedDataQuery, resolvedRowKey]);
 
+  const parentRowKey = tree?.parentRowKey;
+  const treeStructure = React.useMemo(() => {
+    if (!treeEnabled || parentRowKey === undefined || resolvedRowKey === undefined) return undefined;
+    return buildTreeStructure(resolvedData as BGridDataItem<T>[], resolvedRowKey, parentRowKey);
+  }, [treeEnabled, parentRowKey, resolvedRowKey, resolvedData]);
+
+  const clientQuery = resolvedDataControl?.mode === 'client';
+  const treeMatches = clientQuery && resolvedDataQuery.filterParams.length > 0
+    ? queryProcessedResult.sourceIndexByVisibleIndex
+    : undefined;
+  const treeOrder = clientQuery && resolvedDataQuery.sortParams.length > 0
+    ? queryProcessedResult.sourceIndexByVisibleIndex
+    : undefined;
   const treeProjection = React.useMemo(() => {
-    if (!treeEnabled || !tree || resolvedRowKey === undefined) return undefined;
-    const clientQuery = resolvedDataControl?.mode === 'client';
-    return projectTreeData({
-      data: resolvedData as any,
-      rowKey: resolvedRowKey,
-      parentRowKey: tree.parentRowKey,
+    if (!treeStructure) return undefined;
+    return projectTreeRows({
+      data: resolvedData as BGridDataItem<T>[],
+      structure: treeStructure,
       expandedRowKeys,
-      includedSourceIndexes:
-        clientQuery && resolvedDataQuery.filterParams.length > 0
-          ? queryProcessedResult.sourceIndexByVisibleIndex
-          : undefined,
-      orderedSourceIndexes:
-        clientQuery && resolvedDataQuery.sortParams.length > 0
-          ? queryProcessedResult.sourceIndexByVisibleIndex
-          : undefined,
+      includedSourceIndexes: treeMatches,
+      orderedSourceIndexes: treeOrder,
     });
-  }, [
-    expandedRowKeys,
-    queryProcessedResult.sourceIndexByVisibleIndex,
-    resolvedData,
-    resolvedDataControl?.mode,
-    resolvedDataQuery.filterParams.length,
-    resolvedDataQuery.sortParams.length,
-    resolvedRowKey,
-    tree,
-    treeEnabled,
-  ]);
+  }, [treeStructure, resolvedData, expandedRowKeys, treeMatches, treeOrder]);
 
   React.useEffect(() => {
     if (process.env.NODE_ENV === 'production' || !treeProjection || treeProjection.valid) return;
@@ -1000,9 +1000,16 @@ export function BGrid<T = Record<string, any>>({
     : Math.min(Math.max(Math.floor(frozenRowCount), 0), displayData.length);
 
   const checkedIndexesMap: Map<number, any> = React.useMemo(() => {
-    if (resolvedRowChecked?.checkedRowKeys && resolvedRowKey) {
+    if (resolvedRowChecked?.checkedRowKeys && resolvedRowKey !== undefined) {
       const remainingKeys = new Set(resolvedRowChecked.checkedRowKeys);
       const map: Map<number, any> = new Map();
+      if (cascade && treeStructure && !treeStructure.diagnostics.length) {
+        for (const key of remainingKeys) {
+          const index = treeStructure.indexByKey.get(key);
+          if (index !== undefined) map.set(index, true);
+        }
+        return map;
+      }
       if (remainingKeys.size > 0 && resolvedData) {
         for (let i = 0; i < resolvedData.length; i++) {
           const itemKey = getCellValueByRowKey(resolvedRowKey, resolvedData[i].values);
@@ -1019,7 +1026,24 @@ export function BGrid<T = Record<string, any>>({
       return new Map(resolvedRowChecked?.checkedIndexes.map(id => [id, true]));
     }
     return new Map();
-  }, [resolvedData, resolvedRowChecked?.checkedIndexes, resolvedRowChecked?.checkedRowKeys, resolvedRowKey]);
+  }, [
+    cascade,
+    treeStructure,
+    resolvedData,
+    resolvedRowChecked?.checkedIndexes,
+    resolvedRowChecked?.checkedRowKeys,
+    resolvedRowKey,
+  ]);
+
+  const rowDisabled = resolvedRowChecked?.disabled;
+  const checkModel = React.useMemo(() => {
+    if (!cascade || !treeStructure || treeStructure.diagnostics.length) return undefined;
+    return buildTreeCheckModel(treeStructure, resolvedData as BGridDataItem<T>[], rowDisabled, treeMatches);
+  }, [cascade, treeStructure, resolvedData, rowDisabled, treeMatches]);
+  const treeChecks = React.useMemo(
+    () => checkModel && normalizeTreeChecks(checkModel, checkedIndexesMap),
+    [checkModel, checkedIndexesMap],
+  );
 
   const sortParams = React.useMemo(() => {
     if (resolvedDataControl) {
@@ -1088,19 +1112,9 @@ export function BGrid<T = Record<string, any>>({
           )
         : 0;
     const displayItemCount = contentBodyHeight > 0 ? Math.ceil(contentBodyHeight / (itemHeight + itemPadding * 2)) : 0;
-    const visibleCheckedCount = countVisibleCheckedIndexes(
-      displayData.length,
-      checkedIndexesMap,
-      processedResult.sourceIndexByVisibleIndex,
-    );
-    const checkedAll: CheckedAll =
-      displayData.length === 0
-        ? false
-        : visibleCheckedCount === displayData.length
-        ? true
-        : visibleCheckedCount > 0
-        ? 'indeterminate'
-        : false;
+    const checkedAll = treeChecks
+      ? treeCheckedAll(treeChecks)
+      : getCheckedAll(displayData.length, checkedIndexesMap, processedResult.sourceIndexByVisibleIndex);
 
     return {
       width: initialWidth,
@@ -1137,7 +1151,8 @@ export function BGrid<T = Record<string, any>>({
       visibleIndexBySourceIndex: processedResult.visibleIndexBySourceIndex,
       contentBodyHeight,
       displayItemCount,
-      checkedIndexesMap,
+      checkedIndexesMap: treeChecks?.checkedIndexesMap ?? checkedIndexesMap,
+      treeChecks,
       checkedAll,
       rowChecked: resolvedRowChecked,
       sort: resolvedSort,
@@ -1192,6 +1207,7 @@ export function BGrid<T = Record<string, any>>({
     resolvedPage,
     resolvedSummary,
     checkedIndexesMap,
+    treeChecks,
     displayData,
     resolvedData,
     processedResult.sourceIndexByVisibleIndex,
@@ -1270,6 +1286,7 @@ export function BGrid<T = Record<string, any>>({
               frozenRowCount: resolvedFrozenRowCount,
               rowChecked: resolvedRowChecked,
               checkedIndexesMap,
+              treeChecks,
               sort: resolvedSort,
               sortParams,
               dataQuery: resolvedDataQuery,

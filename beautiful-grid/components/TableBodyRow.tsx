@@ -33,6 +33,7 @@ export interface TableBodyRowProps<T> {
   hasRowChecked: boolean;
   isRadio: boolean;
   checked: boolean;
+  indeterminate: boolean;
   rowCheckedDisabled: boolean;
   rowStatus?: 'I' | 'U' | 'D';
   active: boolean;
@@ -232,6 +233,7 @@ function TableBodyRowInner<T>({
   hasRowChecked,
   isRadio,
   checked,
+  indeterminate,
   rowCheckedDisabled,
   rowStatus,
   active,
@@ -345,6 +347,7 @@ function TableBodyRowInner<T>({
           <RowSelector
             disabled={rowCheckedDisabled}
             checked={checked}
+            indeterminate={indeterminate}
             handleChange={async checkedValue => {
               if (isRadio) await handleChangeCheckedRadio(ri);
               else await handleChangeChecked(ri, checkedValue);

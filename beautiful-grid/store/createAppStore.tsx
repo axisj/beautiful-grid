@@ -21,7 +21,6 @@ import {
   BGridSearchOpenReason,
   BGridSearchOptions,
   BGridSortParam,
-  CheckedAll,
   SortedColumn,
 } from '../types';
 import { clampCellAddress } from '../utils/coordinate';
@@ -30,7 +29,7 @@ import {
   applyChangesToItem,
   applySortToQuery,
   clearFilterFromQuery,
-  countVisibleCheckedIndexes,
+  getCheckedAll,
   createNextValues,
   createCheckboxEditorContext,
   getCellValueByRowKey,
@@ -391,10 +390,22 @@ export function AppStoreProvider<T = any>({ children, initialState }: AppStorePr
               (sourceIndex, index) => sourceIndex === sourceIndexByVisibleIndex[index],
             ));
         const preservesEditedRows = state.sourceData === sourceData && mappingUnchanged;
+        const checkedAll =
+          mappingUnchanged && state.data.length === data.length
+            ? state.checkedAll
+            : getCheckedAll(data.length, state.checkedIndexesMap, sourceIndexByVisibleIndex);
         set(
           preservesEditedRows
-            ? { data, sourceData, sourceIndexByVisibleIndex, visibleIndexBySourceIndex, contextMenuState: undefined }
+            ? {
+                checkedAll,
+                data,
+                sourceData,
+                sourceIndexByVisibleIndex,
+                visibleIndexBySourceIndex,
+                contextMenuState: undefined,
+              }
             : {
+                checkedAll,
                 data,
                 sourceData,
                 sourceIndexByVisibleIndex,
@@ -687,20 +698,7 @@ export function AppStoreProvider<T = any>({ children, initialState }: AppStorePr
           }
         });
 
-        const visibleCheckedCount = countVisibleCheckedIndexes(
-          data.length,
-          checkedIndexesMap,
-          sourceIndexByVisibleIndex,
-        );
-
-        const checkedAll: CheckedAll =
-          data.length === 0
-            ? false
-            : visibleCheckedCount === data.length
-            ? true
-            : visibleCheckedCount > 0
-            ? 'indeterminate'
-            : false;
+        const checkedAll = getCheckedAll(data.length, checkedIndexesMap, sourceIndexByVisibleIndex);
 
         set({ checkedIndexesMap: new Map([...checkedIndexesMap]), checkedAll });
         get().rowChecked?.onChange(checkedIndexes, checkedRowKeys, checkedAll);
@@ -737,20 +735,7 @@ export function AppStoreProvider<T = any>({ children, initialState }: AppStorePr
           }
         });
 
-        const visibleCheckedCount = countVisibleCheckedIndexes(
-          data.length,
-          checkedIndexesMap,
-          sourceIndexByVisibleIndex,
-        );
-
-        const nextCheckedAll: CheckedAll =
-          data.length === 0
-            ? false
-            : visibleCheckedCount === data.length
-            ? true
-            : visibleCheckedCount > 0
-            ? 'indeterminate'
-            : false;
+        const nextCheckedAll = getCheckedAll(data.length, checkedIndexesMap, sourceIndexByVisibleIndex);
 
         set({ checkedIndexesMap: new Map([...checkedIndexesMap]), checkedAll: nextCheckedAll, data: [...get().data] });
         get().rowChecked?.onChange(checkedIndexes, checkedRowKeys, nextCheckedAll);
@@ -762,20 +747,7 @@ export function AppStoreProvider<T = any>({ children, initialState }: AppStorePr
         const data = get().data;
         const sourceIndexByVisibleIndex = get().sourceIndexByVisibleIndex;
 
-        const visibleCheckedCount = countVisibleCheckedIndexes(
-          data.length,
-          checkedIndexesMap,
-          sourceIndexByVisibleIndex,
-        );
-
-        const checkedAll: CheckedAll =
-          data.length === 0
-            ? false
-            : visibleCheckedCount === data.length
-            ? true
-            : visibleCheckedCount > 0
-            ? 'indeterminate'
-            : false;
+        const checkedAll = getCheckedAll(data.length, checkedIndexesMap, sourceIndexByVisibleIndex);
 
         set({ checkedIndexesMap, checkedAll });
       },

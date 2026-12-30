@@ -10,13 +10,12 @@ import {
   BGridDataQuery,
   BGridProps,
   BGridSortParam,
-  CheckedAll,
 } from './types';
 import {
   createPivotData,
   createRowHeightMetrics,
   buildHeaderMatrix,
-  countVisibleCheckedIndexes,
+  getCheckedAll,
   findDuplicateColumnIds,
   getCellValueByRowKey,
   getColumnId,
@@ -1088,19 +1087,7 @@ export function BGrid<T = Record<string, any>>({
           )
         : 0;
     const displayItemCount = contentBodyHeight > 0 ? Math.ceil(contentBodyHeight / (itemHeight + itemPadding * 2)) : 0;
-    const visibleCheckedCount = countVisibleCheckedIndexes(
-      displayData.length,
-      checkedIndexesMap,
-      processedResult.sourceIndexByVisibleIndex,
-    );
-    const checkedAll: CheckedAll =
-      displayData.length === 0
-        ? false
-        : visibleCheckedCount === displayData.length
-        ? true
-        : visibleCheckedCount > 0
-        ? 'indeterminate'
-        : false;
+    const checkedAll = getCheckedAll(displayData.length, checkedIndexesMap, processedResult.sourceIndexByVisibleIndex);
 
     return {
       width: initialWidth,

@@ -20,3 +20,12 @@ export function countVisibleCheckedIndexes(
   }
   return count;
 }
+
+export function getCheckedAll(
+  dataLength: number,
+  checkedIndexesMap: ReadonlyMap<number, unknown>,
+  sourceIndexByVisibleIndex?: readonly number[],
+) {
+  const count = countVisibleCheckedIndexes(dataLength, checkedIndexesMap, sourceIndexByVisibleIndex);
+  return count === 0 ? false : count === dataLength ? true : 'indeterminate';
+}

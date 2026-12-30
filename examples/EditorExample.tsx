@@ -44,6 +44,11 @@ function EditorExample() {
         )}
         <br />
         {t(
+          '키보드 편집: F2/Enter로 시작하고 Tab/Shift+Tab으로 저장 후 다음/이전 셀로 이동합니다. 행 끝에서는 다음/이전 행으로 이어집니다. 이동한 셀은 F2/Enter로 편집하세요. 날짜는 연·월·일을 모두 수정한 뒤 Enter/Tab으로 저장하고 Escape로 취소합니다.',
+          'Keyboard editing: F2/Enter starts editing; Tab/Shift+Tab saves and moves to the next/previous cell, continuing across row boundaries. Use F2/Enter to edit the destination. Edit all date segments before saving with Enter/Tab, or cancel with Escape.',
+        )}
+        <br />
+        {t(
           '여러 셀을 선택해 Ctrl/Cmd+C로 복사한 뒤 대상 셀을 선택하고 Ctrl/Cmd+V를 누르면 표 형태로 붙여넣습니다.',
           'Select multiple cells, copy with Ctrl/Cmd+C, select a target cell and press Ctrl/Cmd+V to paste as a table.',
         )}{' '}

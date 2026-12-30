@@ -56,6 +56,10 @@ Do not treat the current implementation as complete conformance with the WAI-ARI
 | Built-in text, Select, or Date editor | Tab / Shift + Tab | Saves the current value and moves to the next/previous cell. |
 | Built-in text, Select, or Date editor | Escape | Cancels changes and exits editing. |
 
+To edit with the keyboard alone, focus the grid, navigate to a cell, and press `F2` / `Enter`. After `Tab` / `Shift+Tab` saves and moves, press `F2` / `Enter` to edit the destination. Row boundaries continue at the first cell of the next row or last cell of the previous row; read-only cells remain navigation stops. Arrow keys inside a text editor control the input cursor. Saving with `Enter` stays on the same cell, after which arrow keys navigate rows. Date editing allows all year, month, and day segments to change before saving or canceling.
+
+`Shift+click` expands or shrinks the latest selection from its original anchor. The anchor stays stable across frozen regions, merged cells, and small pointer movements.
+
 If a custom `itemRender` or external editor plugin renders its own input, its implementer controls that element's keyboard behavior. An `itemRender` implementation can connect `handleSave`, `handleCancel`, and `handleMove` to provide the same save, cancel, and navigation rules.
 
 ## 5. Clipboard

@@ -1329,31 +1329,28 @@ function Table<T>(props: Props<T>) {
         const startColumnIndex = isRangeExtension
           ? cellSelectionRange?.startColumnIndex ?? activeCell?.columnIndex ?? cellPosition.columnIndex
           : cellPosition.columnIndex;
-        const startRowSpan = isRangeExtension
-          ? Math.abs(cellPosition.rowIndex - startRowIndex) + 1
-          : cellPosition.rowSpan;
-        const activeRange: BGridCellSelectionRange = {
-          startRowIndex,
-          startColumnIndex,
-          endRowIndex: getSelectionEndRowIndex(startRowIndex, cellPosition),
-          endColumnIndex: cellPosition.columnIndex,
-        };
+        // The drag anchor is one logical cell, even when Shift extends an
+        // existing range. Its span must not include the distance to the target.
+        const anchor = isRangeExtension
+          ? toLogicalCellPosition({ rowIndex: startRowIndex, columnIndex: startColumnIndex, rowSpan: 1 })
+          : cellPosition;
         const baseRanges = isAdditiveSelection
           ? cellSelectionRanges
           : isRangeExtension
           ? cellSelectionRanges.slice(0, -1)
           : [];
 
-        cellSelectionDragRef.current = {
-          startRowIndex,
-          startColumnIndex,
-          startRowSpan,
+        const dragState: CellSelectionDragState = {
+          startRowIndex: anchor.rowIndex,
+          startColumnIndex: anchor.columnIndex,
+          startRowSpan: anchor.rowSpan,
           baseRanges,
           activeRangeIndex: baseRanges.length,
         };
+        cellSelectionDragRef.current = dragState;
         latestPointerRef.current = { clientX: evt.clientX, clientY: evt.clientY };
         setCellSelecting(true);
-        setCellSelectionRanges([...baseRanges, activeRange]);
+        setCellSelectionRanges([...baseRanges, getRangeFromDrag(dragState, cellPosition)]);
       }
     },
     [
@@ -2434,6 +2431,41 @@ function Table<T>(props: Props<T>) {
     viewportInsets: keyboardViewportInsets,
   };
 
+  // Normal navigation already scrolls in the key handler. Editor commits move through the store.
+  const previousEditorRef = useRef(cellInteractionSession);
+  React.useLayoutEffect(() => {
+    const previous = previousEditorRef.current;
+    previousEditorRef.current = cellInteractionSession;
+    if (
+      previous?.kind !== 'editor' ||
+      cellInteractionSession ||
+      !activeCell ||
+      (previous.cell.rowIndex === activeCell.rowIndex && previous.cell.columnIndex === activeCell.columnIndex) ||
+      cellSelectionDragRef.current ||
+      axisSelectionDragRef.current
+    ) {
+      return;
+    }
+
+    // A removed plugin input temporarily gives focus to the body until the gateway takes over.
+    const focused = document.activeElement;
+    if (focused !== document.body && !containerRef.current?.contains(focused)) return;
+    const runtime = keyboardRuntimeRef.current;
+    if (runtime.disabled) return;
+    const result = ensureCellVisible({
+      cell: activeCell,
+      scrollContainer: scrollContainerRef.current,
+      frozenColumnCount: runtime.frozenColumnIndex,
+      frozenRowCount: runtime.frozenRowCount,
+      columns: runtime.columns,
+      rowHeight: runtime.trHeight,
+      rowOffsets: runtime.rowOffsets,
+      verticalScrollState: runtime.verticalScrollState,
+      viewportInsets: runtime.viewportInsets,
+    });
+    if (result.didScroll) runtime.commitScroll(result.scrollTop, result.scrollLeft);
+  }, [activeCell, cellInteractionSession]);
+
   useEffect(() => {
     let repeatingArrowKey: string | undefined;
     let repeatingArrowShiftKey = false;
@@ -3464,18 +3496,15 @@ function updateSelectionDragRange(dragState: CellSelectionDragState, activeRange
 
 function getRangeFromDrag(dragState: CellSelectionDragState, cellPosition: CellPosition): BGridCellSelectionRange {
   const isDraggingUp = cellPosition.rowIndex < dragState.startRowIndex;
+  const anchorEnd = dragState.startRowIndex + dragState.startRowSpan - 1;
+  const targetEnd = cellPosition.rowIndex + cellPosition.rowSpan - 1;
 
   return {
-    startRowIndex: isDraggingUp ? dragState.startRowIndex + dragState.startRowSpan - 1 : dragState.startRowIndex,
+    startRowIndex: isDraggingUp ? anchorEnd : dragState.startRowIndex,
     startColumnIndex: dragState.startColumnIndex,
-    endRowIndex: getSelectionEndRowIndex(dragState.startRowIndex, cellPosition),
+    endRowIndex: isDraggingUp ? cellPosition.rowIndex : Math.max(anchorEnd, targetEnd),
     endColumnIndex: cellPosition.columnIndex,
   };
-}
-
-function getSelectionEndRowIndex(startRowIndex: number, cellPosition: CellPosition) {
-  if (cellPosition.rowIndex < startRowIndex) return cellPosition.rowIndex;
-  return cellPosition.rowIndex + cellPosition.rowSpan - 1;
 }
 
 function getSelectedCellMap(ranges: BGridCellSelectionRange[], rowCount?: number, columnCount?: number) {

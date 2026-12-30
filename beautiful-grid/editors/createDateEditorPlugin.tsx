@@ -15,6 +15,7 @@ export function createDateEditorPlugin<T>(options: BGridDateEditorPluginOptions)
     const dateValue = typeof value === 'string' ? value : '';
     const inputRef = React.useRef<HTMLInputElement>(null);
     const pickerOpenedRef = React.useRef(false);
+    const keyboardEditingRef = React.useRef(false);
 
     React.useLayoutEffect(() => {
       const input = inputRef.current as (HTMLInputElement & { showPicker?: () => void }) | null;
@@ -41,9 +42,16 @@ export function createDateEditorPlugin<T>(options: BGridDateEditorPluginOptions)
           min={options.min}
           max={options.max}
           defaultValue={dateValue}
-          onChange={event =>
-            void commit([{ columnId: getColumnId(column), value: event.currentTarget.value }])
-          }
+          onPointerDown={() => {
+            keyboardEditingRef.current = false;
+          }}
+          onChange={event => {
+            // Native date fields emit change after each keyboard step. Keep
+            // the draft open so year, month and day can all be edited.
+            if (!keyboardEditingRef.current && event.currentTarget.validity.valid) {
+              void commit([{ columnId: getColumnId(column), value: event.currentTarget.value }]);
+            }
+          }}
           onKeyDown={event => {
             if (event.key === 'Escape' || event.key === 'Esc') {
               event.preventDefault();
@@ -52,10 +60,14 @@ export function createDateEditorPlugin<T>(options: BGridDateEditorPluginOptions)
             }
             if (event.key === 'Tab' || event.key === 'Enter') {
               event.preventDefault();
+              // A partially edited date also exposes an empty string. Only a valid empty field is a clear.
+              if (!event.currentTarget.reportValidity()) return;
               void commit([{ columnId: getColumnId(column), value: event.currentTarget.value }], {
                 move: event.key === 'Tab' ? (event.shiftKey ? 'prev' : 'next') : undefined,
               });
+              return;
             }
+            keyboardEditingRef.current = true;
           }}
         />
         <span className='bgrid-native-date-editor-icon' aria-hidden='true'>

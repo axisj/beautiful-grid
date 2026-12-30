@@ -84,6 +84,8 @@ The standard Select opens its native option picker as soon as the editor mounts 
 
 The standard Date editor activates only the numeric date input when entered through the cell body. It opens the native calendar picker only when entered through `editorIcon`. An editor plugin can distinguish these entry paths through the `activation` value (`'cell' | 'editorIcon'`).
 
+Keyboard date changes keep the editor open while you edit year, month, and day. `Enter` saves, `Tab` / `Shift+Tab` saves and moves to the next / previous cell, and `Escape` discards the draft. Incomplete dates and dates outside the configured range stay in the editor. Clear all three parts to remove a date. Choosing a valid date with the pointer saves immediately.
+
 ```tsx
 {
   key: 'status',

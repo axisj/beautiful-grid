@@ -594,6 +594,10 @@ const columns: BGridColumn<Item>[] = [
 - `getClipboardText?`: Override custom clipboard text retrieval logic.
 - `openOnMount?: boolean`: Automatically opens native picker on editor activation (default: `true`).
 
+The standard Date editor keeps keyboard changes in a draft so you can edit year, month, and day in one session. `Enter` saves, `Tab` / `Shift+Tab` saves and moves, and `Escape` discards the draft. Incomplete dates and dates outside the configured range stay in the editor. Clear all three parts to remove a date. Choosing a valid date with the pointer saves immediately.
+
+For keyboard-only text editing, focus the grid, navigate to a cell, press `F2` or `Enter`, edit, then press `Tab` / `Shift+Tab` to save and move. At a row edge, movement continues on the next / previous row. Press `F2` or `Enter` again to edit the destination. Arrow keys inside the text editor move the input cursor. After saving with `Enter`, arrow keys navigate cells. Read-only cells remain navigation stops. Custom `itemRender` and external plugins supply their own editing key handlers.
+
 #### Editor Icons (Lookup & Quick Triggers)
 
 Add inline trigger icons beside cell values using `editorIcon`:
@@ -690,6 +694,7 @@ Cell range selection and clipboard copy/paste are enabled by default.
   - **Pattern tiling (Repeat)**: Pasting an $n \times m$ matrix into an $N \times M$ selection whose dimensions are exact integer multiples ($N \pmod n = 0$ and $M \pmod m = 0$) tiles/repeats the pattern across the entire selection.
   - **Non-multiple fallback**: When the selection is not an exact multiple, the matrix pastes once starting at the top-left of the selected range (or focused cell if no range).
 - `multiSelectFocusMode: 'last'` makes the last cell selected by a drag the active cell. The default is `'first'` for backward compatibility.
+- `Shift+click` extends or shrinks the latest range from its original anchor. Small pointer movements keep the same anchor, including across frozen regions and merged cells.
 - **Paste validation & editor protection**:
   - `createSelectEditorPlugin` validates pasted text against option values and string labels, mapping labels back to values with $O(1)$ indexed lookup.
   - By default, unlisted values and disabled options are rejected and reported as `parseValueFailed` through `onPasteError`, preventing data corruption. Set `allowCustomValue: true` on the select editor plugin to allow arbitrary inputs.
@@ -1133,8 +1138,8 @@ Below is a categorized reference of `<BGrid>` props. For exact TypeScript types,
 | `editTrigger`           | `'click' \| 'dblclick'`                            | `'dblclick'` | User event that activates inline editors.                    |
 | `onChangeData`          | `(index, columnIndex, item, column, meta) => void` | -            | Callback fired after a cell edit commits.                    |
 | `onClick`               | `(params: BGridClickParams<T>) => void`            | -            | Cell click callback.                                         |
-| `cellNavigationOptions` | `BGridCellNavigationOptions`                       | -            | Active cell focus, arrow key navigation, and repeat options. |
-| `cellSelectionOptions`  | `BGridCellSelectionOptions`                        | -            | Range drag selection, active-cell focus, and clipboard copy/paste options. |
+| `cellNavigationOptions` | `BGridCellNavigationOptions`                       | -            | Active cell focus, keyboard navigation, Tab row traversal, wrapping, and repeat options. |
+| `cellSelectionOptions`  | `BGridCellSelectionOptions`                        | -            | Drag and Shift-click range selection, active-cell focus, and clipboard copy/paste options. |
 
 #### Additional Features & Overlays
 

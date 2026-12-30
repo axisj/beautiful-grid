@@ -126,6 +126,10 @@ export default function TreeFoldingExample() {
   const [checkedRowKeys, setCheckedRowKeys] = React.useState<React.Key[]>([]);
   const [query, setQuery] = React.useState<BGridDataQuery>({ sortParams: [], filterParams: [] });
 
+  const selectedKeys = checkedRowKeys.length
+    ? ` · ${checkedRowKeys.slice(0, 3).join(', ')}${checkedRowKeys.length > 3 ? '…' : ''}`
+    : '';
+
   return (
     <DataGridContainer ref={containerRef}>
       <BGrid
@@ -157,7 +161,7 @@ export default function TreeFoldingExample() {
             t(
               `원본 ${data.length.toLocaleString()}행 · 현재 ${visibleItems.toLocaleString()}행 · 선택 ${checkedRowKeys.length.toLocaleString()}행`,
               `${data.length.toLocaleString()} source rows · ${visibleItems.toLocaleString()} visible · ${checkedRowKeys.length.toLocaleString()} checked`,
-            ),
+            ) + selectedKeys,
         }}
         variant='vertical-bordered'
       />

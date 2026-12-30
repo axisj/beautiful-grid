@@ -1,3 +1,4 @@
+import { useTreeCheckSync } from '../utils/useTreeCheckSync';
 import type { TreeChecks } from '../utils/treeChecked';
 import * as React from 'react';
 import { Key, useCallback, useEffect, useRef } from 'react';
@@ -154,19 +155,21 @@ function Table<T>(props: Props<T>) {
   const { cellSelectionOptions, onChangeData, sourceIndexByVisibleIndex } = props;
   const cellSelectionEnabled = cellSelectionOptions?.enabled ?? true;
   const multiSelectFocusMode = cellSelectionOptions?.multiSelectFocusMode ?? 'first';
+  // Rows render from the store until the incoming source has been synchronized.
+  const currentSourceData = useAppStore(s => s.sourceData);
+  const currentRowKey = useAppStore(s => s.rowKey);
   const rowKeyRegistryState = useRef({
-    sourceData: props.sourceData ?? props.data,
-    rowKey: props.rowKey,
+    sourceData: currentSourceData,
+    rowKey: currentRowKey,
     registry: createRowKeyRegistry(),
   });
-  const currentSourceData = props.sourceData ?? props.data;
   if (
     rowKeyRegistryState.current.sourceData !== currentSourceData ||
-    rowKeyRegistryState.current.rowKey !== props.rowKey
+    rowKeyRegistryState.current.rowKey !== currentRowKey
   ) {
     rowKeyRegistryState.current = {
       sourceData: currentSourceData,
-      rowKey: props.rowKey,
+      rowKey: currentRowKey,
       registry: createRowKeyRegistry(),
     };
   }
@@ -2070,10 +2073,10 @@ function Table<T>(props: Props<T>) {
   }, [props.columnGroups, props.columns, props.columnsGroup, setColumnGroups, setColumns, setColumnsGroup]);
 
   // [Group 6] Row check, sort & query state
-  const uncontrolledChecks = !props.rowChecked?.checkedRowKeys && !props.rowChecked?.checkedIndexes;
+  useTreeCheckSync(props.treeChecks, props.rowChecked);
   useEffect(() => {
-    setCheckedIndexesMap(props.checkedIndexesMap, props.treeChecks, uncontrolledChecks);
-  }, [props.checkedIndexesMap, props.treeChecks, uncontrolledChecks, setCheckedIndexesMap]);
+    if (!props.treeChecks) setCheckedIndexesMap(props.checkedIndexesMap);
+  }, [props.checkedIndexesMap, props.treeChecks, setCheckedIndexesMap]);
 
   useEffect(() => {
     setRowChecked(props.rowChecked);

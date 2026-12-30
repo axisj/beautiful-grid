@@ -169,7 +169,7 @@ interface BGridRowChecked<T> {
 }
 ```
 
-[트리 폴딩](/learn/tree-folding)에서 `rowChecked.cascade`를 `true`로 설정하면 부모와 자손의 선택이 연동됩니다. 기본값은 `false`입니다. 부분 선택된 부모는 체크박스에 가로선으로 표시되고 선택 키 목록에서 제외됩니다.
+[트리 폴딩](/learn/tree-folding)에서 `rowChecked.cascade`를 `true`로 설정하면 부모와 자손의 선택이 연동됩니다. 기본값은 `false`입니다. 부분 선택된 부모는 체크박스 중앙에 작은 사각형으로 표시되고 선택 키 목록에서 제외됩니다. 초기 선택이나 데이터 변경 시에도 `onChange`로 전달된 전체 선택 목록을 상태에 반영하세요.
 
 ---
 

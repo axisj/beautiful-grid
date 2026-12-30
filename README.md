@@ -1040,7 +1040,9 @@ Set `rowChecked.cascade` to `true` to link tree checkboxes. By default rows are 
 
 - Checking or clearing a parent affects all selectable descendants, including collapsed and filtered-out rows. Checking a partially selected parent selects its entire branch.
 - Parents show a mixed state when only some eligible descendants are checked. Only fully checked rows, including completed parents, appear in `checkedRowKeys`, source `checkedIndexes` and `getExportData({ rows: 'checked' })`.
-- An explicit parent key or index selects the branch. Supplying all child keys also checks the parent. With a row key configured, `checkedRowKeys` takes precedence over `checkedIndexes`. Prop updates and folding do not emit `onChange`. Each user toggle emits it once.
+- An explicit parent key or index selects the branch. Supplying all child keys also checks the parent. With a row key configured, `checkedRowKeys` takes precedence over `checkedIndexes`. Each user toggle emits `onChange` once.
+- Store the keys or indexes returned by `onChange`. Cascading also emits a correction when the supplied selection differs from the complete selection, including at mount or after a data change. Returning the same selection, sorting, filtering and folding do not trigger another event. If the owner rejects a toggle, the controlled selection stays in effect.
+- Use stable row keys for data updates. New children start unchecked and parents are recalculated from the remaining selection. Cascading keeps `item.checked` local to each grid and leaves input rows untouched.
 - The header and the callback's `checkedAll` cover selectable leaves matching the client filter, regardless of folding. Ancestors shown for context do not select hidden siblings. Clearing the filter preserves selection.
 - Disabled rows retain their own state and are excluded from aggregation. Selectable descendants still participate. A parent with no selectable descendants acts as a leaf.
 
@@ -1106,7 +1108,7 @@ Below is a categorized reference of `<BGrid>` props. For exact TypeScript types,
 | `data`            | `BGridDataItem<T>[]`                                          | Array of row data wrapped in `{ values: T }`.                    |
 | `rowKey`          | `React.Key \| React.Key[]`                                    | Unique identifier field in `item.values` (string or array path). |
 | `selectedRowKey`  | `React.Key \| React.Key[]`                                    | Key of the currently focused/highlighted row.                    |
-| `rowChecked`        | `BGridRowChecked<T>`                                          | Checkbox / radio selection. Set `cascade: true` to link tree checkboxes. |
+| `rowChecked`        | `BGridRowChecked<T>`                                          | Checkbox / radio selection. Set `cascade: true` to link tree checkboxes and receive the complete selection via `onChange`. |
 | `getRowClassName`   | `(ri: number, item: BGridDataItem<T>) => string \| undefined` | Custom row class name generator.                                 |
 | `enableLoadMore`    | `boolean`                                                     | Enables infinite scroll / load-more mechanism.                   |
 | `onLoadMore`        | `(params: { scrollLeft: number; scrollTop: number }) => void` | Callback fired when scrolling reaches the load-more threshold.   |
@@ -1224,6 +1226,8 @@ interface BGridRowChecked<T> {
   onChange: (checkedIndexes: number[], checkedRowKeys: React.Key[], checkedAll?: CheckedAll) => void;
 }
 ```
+
+In cascade mode, apply the returned selection even when `onChange` runs during initialization or a data refresh. Only fully checked rows appear in both arrays.
 
 #### `BGridPage`
 

@@ -170,7 +170,7 @@ interface BGridRowChecked<T> {
 }
 ```
 
-Set `rowChecked.cascade` to `true` for [cascading tree checkboxes](/en/learn/tree-folding). The default is `false`. Partially selected parents show a mixed checkbox and are excluded from the selected keys.
+Set `rowChecked.cascade` to `true` for [cascading tree checkboxes](/en/learn/tree-folding). The default is `false`. Partially selected parents show a centered square and are excluded from the selected keys. Store the complete selection returned by `onChange`, including corrections at initialization or after data changes.
 
 ---
 

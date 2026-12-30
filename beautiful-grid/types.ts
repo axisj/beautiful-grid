@@ -1387,7 +1387,7 @@ export interface AppActions<T> {
   setFrozenColumnIndex: (frozenColumnIndex: number) => void;
   setFrozenRowCount: (frozenRowCount: number) => void;
   setFrozenRowsHeight: (frozenRowsHeight: number) => void;
-  setCheckedIndexesMap: (checkedIndexesMap: Map<number, any>, treeChecks?: TreeChecks, uncontrolled?: boolean) => void;
+  setCheckedIndexesMap: (checkedIndexesMap: Map<number, any>, treeChecks?: TreeChecks) => void;
 
   setRowChecked: (rowChecked?: BGridRowChecked<T>) => void;
   setSort: (sort?: BGridSortInfo) => void;

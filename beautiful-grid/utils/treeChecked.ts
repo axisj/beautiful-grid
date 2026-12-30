@@ -72,38 +72,59 @@ export function treeCheckedAll({ model, headerCount }: TreeChecks): CheckedAll {
 /** Explicit parent keys select their entire branch. Derive parents again from the leaves. */
 export function normalizeTreeChecks(model: CheckModel, input: ReadonlyMap<number, unknown>): TreeChecks {
   const checkedIndexesMap = new Map<number, boolean>();
-  for (const index of input.keys()) {
-    if (Number.isInteger(index) && index >= 0 && index < model.structure.keys.length)
-      checkedIndexesMap.set(index, true);
-  }
-  for (const { index, parent } of model.nodes) {
-    if (parent && checkedIndexesMap.has(parent.index)) checkedIndexesMap.set(index, true);
-  }
   const partial = new Map<number, number>();
   let headerCount = 0;
-  for (let i = model.nodes.length - 1; i >= 0; i--) {
-    const { index, parent, leaves, headerTarget } = model.nodes[i];
-    const count = checkedIndexesMap.has(index) ? leaves : partial.get(index) ?? 0;
-    if (!count) continue;
-    if (count === leaves) {
-      checkedIndexesMap.set(index, true);
-      partial.delete(index);
-      if (headerTarget) headerCount++;
+  // Walk only requested subtrees. A controlled echo can include both a parent and its children.
+  for (const index of input.keys()) {
+    if (!Number.isInteger(index) || index < 0 || index >= model.structure.keys.length) continue;
+    const node = model.byIndex.get(index);
+    if (!node) {
+      checkedIndexesMap.set(index, true); // Explicitly selected disabled row.
+      continue;
     }
-    if (parent) partial.set(parent.index, (partial.get(parent.index) ?? 0) + count);
+    for (let i = node.start; i < node.end; ) {
+      const child = model.nodes[i];
+      if (checkedIndexesMap.has(child.index)) {
+        i = child.end;
+        continue;
+      }
+      checkedIndexesMap.set(child.index, true);
+      if (child.headerTarget) headerCount++;
+      i++;
+    }
+  }
+
+  // Count each selected subtree once, then aggregate its ancestors in reverse preorder.
+  const ancestors = new Set<CheckNode>();
+  const addCount = (node: CheckNode, count: number) => partial.set(node.index, (partial.get(node.index) ?? 0) + count);
+  for (const index of checkedIndexesMap.keys()) {
+    const node = model.byIndex.get(index);
+    if (!node?.parent || checkedIndexesMap.has(node.parent.index)) continue;
+    addCount(node.parent, node.leaves);
+    for (let p: CheckNode | undefined = node.parent; p && !ancestors.has(p); p = p.parent) ancestors.add(p);
+  }
+  for (const node of [...ancestors].sort((a, b) => b.start - a.start)) {
+    const count = partial.get(node.index)!;
+    if (count === node.leaves) {
+      checkedIndexesMap.set(node.index, true);
+      partial.delete(node.index);
+    }
+    if (node.parent) addCount(node.parent, count);
   }
   return { model, checkedIndexesMap, partial, headerCount };
 }
 
-/** Rebind uncontrolled keys to source indexes when a caller replaces or reorders the input. */
+/** A derived parent is not an instruction to select newly inserted descendants. */
 export function rebindTreeChecks(previous: TreeChecks, model: CheckModel): TreeChecks {
-  const source = previous.model.structure;
-  if (source === model.structure) return normalizeTreeChecks(model, previous.checkedIndexesMap);
-  const selected = new Set(Array.from(previous.checkedIndexesMap.keys(), index => source.keys[index]));
   const input = new Map<number, boolean>();
-  model.structure.keys.forEach((key, index) => {
-    if (selected.has(key)) input.set(index, true);
-  });
+  for (const index of previous.checkedIndexesMap.keys()) {
+    const nextIndex = model.structure.indexByKey.get(previous.model.structure.keys[index]);
+    if (nextIndex === undefined) continue;
+    const old = previous.model.byIndex.get(index);
+    const next = model.byIndex.get(nextIndex);
+    if (next && (next.end > next.start + 1 || (old && old.end > old.start + 1))) continue;
+    input.set(nextIndex, true);
+  }
   return normalizeTreeChecks(model, input);
 }
 

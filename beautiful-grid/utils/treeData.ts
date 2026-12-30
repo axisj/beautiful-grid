@@ -55,7 +55,7 @@ export function buildTreeStructure<T>(data: BGridDataItem<T>[], rowKey: Key | Ke
   const childrenByParentIndex = new Map<number, number[]>();
   const roots: number[] = [];
 
-  const structure = { diagnostics, keys, parentIndexes, childrenByParentIndex, roots };
+  const structure = { diagnostics, keys, indexByKey, parentIndexes, childrenByParentIndex, roots };
   if (diagnostics.length) return structure;
 
   data.forEach((item, sourceIndex) => {

@@ -199,7 +199,6 @@ export function BGrid<T = Record<string, any>>({
       summary,
     ],
   );
-  const resolvedData = pivotData?.data ?? data;
   const resolvedPage = pivotEnabled ? undefined : page;
   const resolvedFrozenColumnIndex = visibilityProjection.frozenColumnIndex;
   const resolvedRowChecked = pivotEnabled ? undefined : rowChecked;
@@ -215,6 +214,12 @@ export function BGrid<T = Record<string, any>>({
   const resolvedGetRowClassName = pivotEnabled ? undefined : getRowClassName;
   const requestedTreeEnabled = !!tree && tree.enabled !== false;
   const treeEnabled = requestedTreeEnabled && !pivotEnabled && resolvedRowKey !== undefined;
+  const cascade = treeEnabled && !!resolvedRowChecked?.cascade && !resolvedRowChecked.isRadio;
+  // Each cascading grid owns its checked flags, even if callers share or freeze rows.
+  const resolvedData = React.useMemo(
+    () => (cascade ? data.map(item => ({ ...item, checked: false })) : pivotData?.data ?? data),
+    [cascade, data, pivotData],
+  );
   const requestedMasterDetailEnabled = !!masterDetail && masterDetail.enabled !== false;
   const masterDetailEnabled =
     requestedMasterDetailEnabled &&
@@ -998,6 +1003,13 @@ export function BGrid<T = Record<string, any>>({
     if (resolvedRowChecked?.checkedRowKeys && resolvedRowKey !== undefined) {
       const remainingKeys = new Set(resolvedRowChecked.checkedRowKeys);
       const map: Map<number, any> = new Map();
+      if (cascade && treeStructure && !treeStructure.diagnostics.length) {
+        for (const key of remainingKeys) {
+          const index = treeStructure.indexByKey.get(key);
+          if (index !== undefined) map.set(index, true);
+        }
+        return map;
+      }
       if (remainingKeys.size > 0 && resolvedData) {
         for (let i = 0; i < resolvedData.length; i++) {
           const itemKey = getCellValueByRowKey(resolvedRowKey, resolvedData[i].values);
@@ -1014,9 +1026,15 @@ export function BGrid<T = Record<string, any>>({
       return new Map(resolvedRowChecked?.checkedIndexes.map(id => [id, true]));
     }
     return new Map();
-  }, [resolvedData, resolvedRowChecked?.checkedIndexes, resolvedRowChecked?.checkedRowKeys, resolvedRowKey]);
+  }, [
+    cascade,
+    treeStructure,
+    resolvedData,
+    resolvedRowChecked?.checkedIndexes,
+    resolvedRowChecked?.checkedRowKeys,
+    resolvedRowKey,
+  ]);
 
-  const cascade = resolvedRowChecked?.cascade && !resolvedRowChecked.isRadio;
   const rowDisabled = resolvedRowChecked?.disabled;
   const checkModel = React.useMemo(() => {
     if (!cascade || !treeStructure || treeStructure.diagnostics.length) return undefined;

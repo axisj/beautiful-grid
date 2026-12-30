@@ -14,9 +14,6 @@ interface Props {
 function RowSelector({ checked = false, isRadio, indeterminate, handleChange, disabled, ariaLabel, busy }: Props) {
   const itemHeight = useAppStore(s => s.itemHeight);
   const checkboxHeight = isRadio ? 15 : Math.min(15, itemHeight);
-  const afterWidth = Math.max(checkboxHeight - 10, 2);
-  const afterHeight = Math.max(checkboxHeight - 7, 4);
-  const radioSize = checkboxHeight - 8;
 
   const stateClassName = [
     'bgrid-row-selector',
@@ -54,16 +51,25 @@ function RowSelector({ checked = false, isRadio, indeterminate, handleChange, di
           handleChange?.(!checked);
         }}
         className={stateClassName}
-        style={
-          {
-            width: `${checkboxHeight}px`,
-            height: `${checkboxHeight}px`,
-            '--bgrid-selector-after-width': `${afterWidth}px`,
-            '--bgrid-selector-after-height': `${afterHeight}px`,
-            '--bgrid-selector-radio-size': `${radioSize}px`,
-          } as React.CSSProperties
-        }
-      />
+        style={{ width: checkboxHeight, height: checkboxHeight }}
+      >
+        {!isRadio && (checked || indeterminate) && (
+          <svg className='bgrid-row-selector-mark' viewBox='0 0 13 13' aria-hidden='true'>
+            {indeterminate ? (
+              <rect x='3' y='3' width='7' height='7' />
+            ) : (
+              <path
+                d='M2.5 6.5 5.5 9.5 10.5 3.5'
+                fill='none'
+                stroke='#fff'
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+            )}
+          </svg>
+        )}
+      </div>
     </span>
   );
 }

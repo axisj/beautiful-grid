@@ -118,7 +118,8 @@ const [checkedRowKeys, setCheckedRowKeys] = React.useState<React.Key[]>([]);
 ```
 
 - An explicit parent key or source index selects the whole branch. Selecting every eligible child also checks the parent. With a row key, `checkedRowKeys` takes precedence over `checkedIndexes`.
-- Each user toggle emits one `onChange`. Updating props, sorting, filtering and folding preserve selection without emitting an event. Partially checked rows are excluded from the returned selection and checked-row exports.
+- Store the keys or indexes returned by `onChange`. It fires once per toggle and reports a corrected selection when initialization or a data change alters the selected set. Passing the same selection back, sorting, filtering and folding do not emit another event.
+- With stable keys, new children start unchecked and parents are recalculated. Each grid keeps its own checked flags without modifying input rows. Partially checked rows are excluded from the returned selection and checked-row exports.
 - The header and `checkedAll` count selectable leaves that match the client filter, even in collapsed branches. Checking the header leaves unmatched siblings alone. Checking a parent directly includes them.
 - Disabled rows retain their own state and do not count toward their parent. Their selectable descendants still participate. A parent with no selectable descendants acts as a leaf.
 - The default is `false`. Radio buttons and flat grids always select independently.

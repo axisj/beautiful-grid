@@ -111,11 +111,10 @@ describe('Rendering Performance Contract', () => {
   it('leaves sourceIndexByVisibleIndex and visibleIndexBySourceIndex undefined without client query', async () => {
     let capturedMapping: any = 'not-called';
     function Inspector() {
-      const { sourceIndexByVisibleIndex, visibleIndexBySourceIndex } = useAppStore(s => ({
-        sourceIndexByVisibleIndex: s.sourceIndexByVisibleIndex,
-        visibleIndexBySourceIndex: s.visibleIndexBySourceIndex,
-      }));
-      capturedMapping = { sourceIndexByVisibleIndex, visibleIndexBySourceIndex };
+      capturedMapping = {
+        sourceIndexByVisibleIndex: useAppStore(s => s.sourceIndexByVisibleIndex),
+        visibleIndexBySourceIndex: useAppStore(s => s.visibleIndexBySourceIndex),
+      };
       return <div data-testid='inspector'>OK</div>;
     }
 
@@ -143,11 +142,10 @@ describe('Rendering Performance Contract', () => {
   it('creates explicit mapping and preserves source index 0 when client query sort is applied', async () => {
     let capturedMapping: any = 'not-called';
     function Inspector() {
-      const { sourceIndexByVisibleIndex, visibleIndexBySourceIndex } = useAppStore(s => ({
-        sourceIndexByVisibleIndex: s.sourceIndexByVisibleIndex,
-        visibleIndexBySourceIndex: s.visibleIndexBySourceIndex,
-      }));
-      capturedMapping = { sourceIndexByVisibleIndex, visibleIndexBySourceIndex };
+      capturedMapping = {
+        sourceIndexByVisibleIndex: useAppStore(s => s.sourceIndexByVisibleIndex),
+        visibleIndexBySourceIndex: useAppStore(s => s.visibleIndexBySourceIndex),
+      };
       return <div data-testid='inspector'>OK</div>;
     }
 

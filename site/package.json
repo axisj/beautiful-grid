@@ -34,7 +34,7 @@
     "@types/react-dom": "^19.2.4",
     "@vercel/speed-insights": "^2.0.0",
     "antd": "^5.29.3",
-    "astro": "^7.2.2",
+    "astro": "^7.5.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dayjs": "^1.11.22",
@@ -46,6 +46,12 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "svgo@4.1.0": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   }
 }
